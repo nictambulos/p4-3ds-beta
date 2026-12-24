@@ -1304,6 +1304,47 @@ tec:
     if 'sindoble' not in sys.argv:
         DB=p.modulo('doble','d.c',defs=('-DDIARIO',) if 'doblelog' in sys.argv else (),dibuja=ee,alfa=0x481f98,prof=0x481f6c,LOGF=0x10ab70)
         p.put(0x104aa8,f"bl #{DB['doble']}"); p.put(0x104b1c,f"bl #{DB['doble']}")
+    # aros y discos de los efectos (effPolygonRing.c): el port leia la Y y la Z del punto anterior; el disco salia ovalado y sin
+    # cerrar (cuerpo de las sombras de mazmorra). Al acabar cada radio se rehacen: y=0, z=radio*seno ([sp+8])
+    if 'sinaro' not in sys.argv:
+        for fin,ini,vs in ((0x23d60c,0x23d4bc,((-0x60,None),(-0x54,0x38),(-0x48,0x48),(-0x3c,0x58))),(0x23e670,0x23e558,((-0x54,0x30),(-0x48,0x40),(-0x3c,0x50)))):
+            assert w(fin)>>24==0x1a
+            t="vldr s15, [sp, #8]\nvldr s13, cero\n"
+            for o,r in vs: t+=("vmov.f32 s14, s17\n" if r is None else f"vldr s14, [sp, #{r}]\n")+f"vmul.f32 s14, s14, s15\nvstr s13, [r6, #{o+4}]\nvstr s14, [r6, #{o+8}]\n"
+            p.put(fin,f"b #{p.add(t+f'bne #{ini}'+chr(10)+f'b #{fin+4}'+chr(10)+'cero:'+chr(10)+'.word 0')}")
+    # mismo fallo (Y y Z de la cuenta anterior) en otros efectos. El resultado bueno ya esta en el vector de trabajo: se lee de ahi
+    if 'sinefy' not in sys.argv:
+        for q,vj,nv in ((0x235aa4,0xe5923000,'ldr r3, [fp, #0x24]'),(0x235ab0,0xe5993000,'ldr r3, [fp, #0x28]'),(0x235c50,0xe5933000,'ldr r3, [r4, #0xa4]'),(0x235c58,0xe5993000,'ldr r3, [r4, #0xa8]'),   # destellos de rayos
+            (0x236bb0,0xe5923000,'ldr r3, [r6, #0xc4]'),(0x236bbc,0xe5933000,'ldr r3, [r6, #0xc8]'),(0x236ca4,0xe5933000,'ldr r3, [r6, #0xa4]'),(0x236cb0,0xe5933000,'ldr r3, [r6, #0xa8]'),(0x236da4,0xe5933000,'ldr r3, [r6, #0xa4]'),(0x236db0,0xe5933000,'ldr r3, [r6, #0xa8]')):
+            assert w(q)==vj,hex(q); p.put(q,nv)
+        assert w(0x235b08)==0xe5933000 and w(0x235b14)==0xe5993000
+        t=''.join(f'vldr s15, [r4, #{0xc0+o}]\nvldr s13, [r7, #4]\nvldr s12, [r4, #{0xa0+o}]\nvmla.f32 s15, s12, s13\nvldr s12, [r4, #{0xb0+o}]\nvmla.f32 s15, s12, s14\n'+f for o,f in((4,'vmov r3, s15\n'),(8,f'b #{0x235b0c}\n')))
+        p.put(0x235b08,f'b #{p.add(t)}'); p.put(0x235b14,'vmov r3, s15')
+        # brillos de luces: la altura en pantalla salia del brillo anterior
+        assert w(0x24b67c)==0xedd27a00 and w(0x24b68c)==0xe593e000 and w(0x24b790)==0x939158
+        p.put(0x24b67c,f'ldr r4, [pc, #{0x24b790-0x24b684}]\nvldr s15, [r4, #4]\nldr lr, [r4, #8]'); p.put(0x24b68c,'nop')
+        assert w(0x24b7a4)==0xe59b3000 and w(0x24b7b4)==0xe59a3000 and w(0x24b7b0)==0xe59f91a0
+        p.put(0x24b7a4,'ldr sb, [pc, #0x1ac]\nldr sl, [pc, #0x1a4]\nldr r3, [sb, #0xa4]\nstr r3, [sp, #0x34]\nldr r3, [sb, #0xa8]')
+    if 'arolog' in sys.argv: # solo pruebas: radios y paso del ultimo disco, por numero de radios
+        assert w(0x23e674)==0xe59d5014
+        p.put(0x23e674,"b #%d"%p.add("""ldr r5, [sp, #0x14]
+ldr r2, dz
+and r3, sl, #63
+add r2, r2, r3, lsl #4
+str r3, [r2]
+vstr s17, [r2, #4]
+ldr r3, [r6, #-0x3c]
+str r3, [r2, #8]
+b #0x23e678
+dz:
+.word 0x97c000
+"""))
+    if 'fanlog' in sys.argv:  # solo pruebas: anota los abanicos 2D
+        FL=p.modulo('depura','f.c',LOGF=0x10ab70,plano=0x105dc8)
+        for a in(0x1063cc,0x106378): p.put(a,f"bl #{FL['dosd']}")
+    if 'inmlog' in sys.argv:  # solo pruebas: anota los dibujos inmediatos
+        IL=p.modulo('depura','i.c',LOGF=0x10ab70,lista=0x481b08,indices=0x104628)
+        p.put(0x107618,f"bl #{IL['uno']}"); p.put(0x1075b4,f"bl #{IL['dos']}"); p.put(0x107650,f"bl #{IL['dos']}")
     # camara de mazmorra pegada a una pared: se ve el personaje entero y el camino
     if 'sinpicado' not in sys.argv:
         VC=p.modulo('camara','v.c',defs=('-DSB=.292f','-DCB=.956f','-DMIN=105.f','-DABRE=.3f','-DSUBE=.2f'),marco=0x47cba4); assert w(0x101778)>>24==0xeb; p.put(0x101778,f"bl #{VC['vista']}")
@@ -2186,6 +2227,26 @@ if 'bisec' in sys.argv:  # prueba: apaga en vivo los dibujos [lo,hi) de cada cua
  ldr r2, [r2]
  ldr r1, [r3]
  cmp r1, r2
+ ldreq r1, [r3, #4]
+ movne r1, #0
+ cmp r1, #1000
+ bhs finta
+ ldr r4, tabla
+ add r4, r4, r1, lsl #4
+ ldr r1, [sp, #20]
+ str r1, [r4]
+ ldr r1, [sp]
+ str r1, [r4, #4]
+ ldr r1, [sp, #4]
+ str r1, [r4, #8]
+ ldr r1, textu
+ ldr r1, [r1]
+ str r1, [r4, #12]
+finta:
+ ldr r2, fr
+ ldr r2, [r2]
+ ldr r1, [r3]
+ cmp r1, r2
  str r2, [r3]
  ldr r1, [r3, #4]
  strne r1, [r3, #0x10]
@@ -2213,6 +2274,10 @@ si:
  b #{fun+4}
 tb:
  .word 0x98ec00
+tabla:
+ .word 0x97c000
+textu:
+ .word 0x93b58c
 fr:
  .word 0x939048
 """); p.put(fun,f'b #{a}')
