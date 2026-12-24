@@ -11,7 +11,7 @@
 Este repo **no incluye el juego** ni nada sacado de él: ni la ISO, ni `DATA.CVM`, ni el ejecutable convertido, ni música, imágenes o
 guion (tampoco el guion traducido). *Persona 4* es de **ATLUS / SEGA**. Este proyecto no tiene relación con ellas ni está aprobado por ellas.
 
-Por eso, **clonar este repo no basta para jugar**: los parches se aplican sobre un `.3dsx` base que no se distribuye.
+Por eso, **clonar este repo no basta para jugar**: los parches se aplican sobre un `.3dsx` base que no se distribuye. Los pasos para tu ISO están en [Cómo poner los archivos de tu ISO](#cómo-poner-los-archivos-de-tu-iso).
 
 ## Qué hay
 | Carpeta | Contenido |
@@ -21,6 +21,49 @@ Por eso, **clonar este repo no basta para jugar**: los parches se aplican sobre 
 | `P4.cia` | El icono del menú HOME, listo para instalar |
 | `lanzador/` | El icono para el menú HOME y el guion que lo genera |
 | `herramientas/` | Pruebas automáticas en el emulador Azahar: recorrer pisos, forzar combates, fotos, depurador |
+
+## Cómo poner los archivos de tu ISO
+La 3DS **no lee la ISO**: hay que sacar de ella cuatro archivos y copiarlos a la SD.
+
+**Necesitas**
+- Tu propia copia de *Persona 4* de PS2, **versión americana (SLUS-21782)**, pasada a ISO. Aquí no se da ni se enlaza.
+- Una 3DS con Luma3DS y el Homebrew Launcher, y unos **4 GB libres** en la SD.
+- El programa del port, `Persona4Port.3dsx`. **No está en este repo** (contiene código del juego). **Sin él, los pasos de abajo no bastan para jugar.**
+
+**Pasos**
+1. En el PC, abre la ISO con [7-Zip](https://www.7-zip.org/) (clic derecho → *Abrir archivo*) o móntala con doble clic.
+2. Busca estos cuatro archivos y cópialos **enteros, sin abrirlos ni descomprimirlos**:
+
+   | Archivo | Tamaño aproximado |
+   |---|---|
+   | `DATA.CVM` | 3,0 GB |
+   | `BTL.CVM` | 322 MB |
+   | `BGM.CVM` | 248 MB |
+   | `ENV.CVM` | 26 MB |
+
+3. En la SD de la 3DS crea la carpeta `3ds/Persona4Port` y pégalos ahí, junto al programa. Tiene que quedar así:
+
+   ```
+   SD:/
+   └── 3ds/
+       └── Persona4Port/
+           ├── Persona4Port.3dsx   ← el programa (no incluido)
+           ├── DATA.CVM            ← de tu ISO
+           ├── BTL.CVM             ← de tu ISO
+           ├── BGM.CVM             ← de tu ISO
+           └── ENV.CVM             ← de tu ISO
+   ```
+
+4. Para tener sonido, ejecuta una vez **DSP1** en la 3DS (crea `3ds/dspfirm.cdc`).
+5. Expulsa la SD con seguridad, ponla en la consola y abre **Persona4Port** desde el Homebrew Launcher, o desde el icono del QR de más abajo.
+
+**Qué funciona solo con eso:** en el emulador Azahar arranca y llega al menú de cargar partida, **en inglés** y con la pantalla de abajo sin adornos.
+El español, la wiki y la pantalla de abajo nueva usan archivos aparte (`e2.bin`, `abajo.bin`, `wiki.bin`, `tele.bin`) que no se publican porque llevan guion o imágenes del juego.
+Los vídeos tampoco salen directos de la ISO: el port los usa convertidos (`movies/*.P4M`) y ese conversor no está aquí. Jugar sin ellos no está probado a fondo.
+
+**Si no arranca**
+- Mira que los nombres sean exactos y que no se llamen `DATA.CVM.CVM` ni estén dentro de otra carpeta.
+- Si `DATA.CVM` mide mucho menos de 3 GB, la copia se cortó: cópialo otra vez.
 
 ## Instalar el icono con el QR
 **Este QR no instala el juego.** Pone el logo en el menú HOME de la 3DS (que lo hace girar) y ese icono abre
