@@ -76,6 +76,9 @@ public class Nucleo {
         boolean sd = suyo == null; if (sd && d.tam(PROG) < 0) return 0; byte[] b = todo(sd ? d.lee(PROG) : suyo); long c = crc(b);
         long bn = l4(parche, 0), bc = l4(parche, 4), fn = l4(parche, 8), fc = l4(parche, 12);
         if (b.length == fn && c == fc) { if (!sd) graba(PROG, b); return 1; }
+        if (sd && (b.length != bn || c != bc) && d.tam("Persona4Port_original.bak") == bn) {    // hay una versión anterior: se parte de la copia original
+            byte[] o0 = todo(d.lee("Persona4Port_original.bak")); if (crc(o0) == bc) { b = o0; c = bc; sd = false; }
+        }
         if (b.length != bn || c != bc) return -1;
         byte[] z = new byte[(int) fn]; int k = 16, o = 0;
         while (k < parche.length) { if (parche[k] == 0) { int q = (int) l4(parche, k + 1), m = (int) l4(parche, k + 5); System.arraycopy(b, q, z, o, m); o += m; k += 9; } else { int m = (int) l4(parche, k + 1); System.arraycopy(parche, k + 5, z, o, m); o += m; k += 5 + m; } }
