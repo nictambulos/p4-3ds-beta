@@ -7,6 +7,16 @@
 
 > ⚠️ **Es una beta.** Puede colgarse. Guarda seguido y haz copia de tu partida.
 
+## Novedades de la versión 18 (beta)
+- **Arranque:** bandera de Colombia y «Hecho con Claude».
+- **Sombras de las mazmorras:** el cuerpo ya sale cerrado y redondo y los brazos no se recortan.
+- **Destellos de combate y luces:** corregido el cálculo de su posición.
+- **Programas nuevos:** preparan la SD a partir de tu ISO, en Windows, Linux o Android.
+
+Si ya preparaste la SD antes, vuelve a pasar el programa (con el `.3dsx` original o dejando el que ya tienes) para tener la versión 18. Tus partidas no se tocan.
+
+Probada en el emulador Azahar (combates, saltos entre pisos, calendario, diálogos) sin caídas. **En una 3DS real la versión 18 aún no se ha probado a fondo.**
+
 ## Qué NO hay aquí
 Este repo **no incluye el juego** ni nada sacado de él: ni la ISO, ni `DATA.CVM`, ni el ejecutable convertido, ni música, imágenes o
 guion (tampoco el guion traducido). *Persona 4* es de **ATLUS / SEGA**. Este proyecto no tiene relación con ellas ni está aprobado por ellas.
@@ -122,7 +132,7 @@ Este otro QR es para el móvil y solo abre el repo. **No lo escanees con FBI.**
 ## Fallos conocidos
 - Sin probar a fondo: pesca y algunos avisos de combate.
 - En la 3DS original los fotogramas bajan en escenas cargadas.
-- Las sombras de las mazmorras aún se están arreglando.
+- Quedan efectos gráficos secundarios con el mismo error de posición que tenían las sombras, aún sin corregir.
 
 ## Cómo se construye
 Hace falta Python 3 con `capstone`, `keystone-engine` y `ziglang` 0.13, y tu propio ejecutable base. Las rutas `/ruta/al/proyecto` de los guiones hay que cambiarlas por las tuyas.
