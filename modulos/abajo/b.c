@@ -294,6 +294,10 @@ static NI void ajustes(int entera){
 static int conmapa(int p){ if(p<6||p>153) return 0; while(p>=20) p-=20; return p>0; } // las entradas de cada mazmorra no tienen mapa
 static NI int pagina(void){ if(TAB==2) return AJU; if(TAB==1) return W->cat>=0?SAL+W->cat:WIKI; if(EST[19]<=0) return TIT; return conmapa(EST[4]-1)?MAPA:HOY; }
 static int grupo(int p){ return p>=SAL&&p<WIKI?SAL:p; }
+static NI void firma(void){ // portada: bandera de Colombia y quien lo hizo
+  rect(8,39,38,26,NG); rect(9,40,36,12,C5(252,209,22)); rect(9,52,36,6,C5(0,56,147)); rect(9,58,36,6,C5(206,17,38));
+  texto(ME,53,57,NG,"Hecho con Claude",0);
+}
 U int bdibuja(void){ // 1 = pagina dibujada; 0 = faltan los archivos, que dibuje el juego como antes
   if(!W->listo) carga(); if(W->listo<0) return 0;
   if(!FUERA){ FUERA=pide(0x25800); if(!FUERA) return 0; }
@@ -302,7 +306,7 @@ U int bdibuja(void){ // 1 = pagina dibujada; 0 = faltan los archivos, que dibuje
   if(p<WIKI&&p>=0&&(p<SAL)&&!trae_lam(p)) return 0;
   if(!misma) cabeza();
   if(p<SAL&&!(misma&&(p==MAPA||p==AJU))) resta(0,320,32,240);
-  if(p==HOY) hoy(); else if(p==MAPA) mapa(!misma); else if(p==AJU) ajustes(!misma); else if(p==WIKI) wiki(); else if(p>=SAL) saltos();
+  if(p==HOY) hoy(); else if(p==MAPA) mapa(!misma); else if(p==AJU) ajustes(!misma); else if(p==TIT) firma(); else if(p==WIKI) wiki(); else if(p>=SAL) saltos();
   W->ult=p; if(!W->ef){ if(W->parte) saca(6,142); else saca(0,320); }
   return 1;
 }
