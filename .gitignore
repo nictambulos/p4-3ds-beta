@@ -1,0 +1,15 @@
+# nunca subir nada del juego ni lo que se genera a partir de el
+*.bin
+*.3dsx
+*.cia
+!lanzador/**/*.cia
+!lanzador/*.cia
+*.iso
+*.CVM
+*.cvm
+*.elf
+*.o
+*.pk
+*.log
+save*/
+__pycache__/
