@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.nictambulos.p4sd" android:versionCode="1" android:versionName="beta 1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.nictambulos.p4sd" android:versionCode="18" android:versionName="beta 18">
   <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="29"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <application android:label="P4 a la SD" android:icon="@drawable/icono" android:allowBackup="false" android:theme="@android:style/Theme.Material.Light.NoActionBar">
