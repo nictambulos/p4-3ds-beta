@@ -18,19 +18,41 @@ Por eso, **clonar este repo no basta para jugar**: los parches se aplican sobre 
 |---|---|
 | `parches/` | `fix.py`: todos los cambios sobre el ejecutable base, cada uno con su motivo |
 | `modulos/` | Código C añadido: pantalla de abajo, wiki, niebla, sombras, partículas, cámara, palanca |
+| `P4Preparar.exe`, `P4SD.apk`, `p4preparar` | Preparan la SD con tu ISO en Windows, Android y Linux |
+| `preparador/` | El código de esos programas |
 | `P4.cia` | El icono del menú HOME, listo para instalar |
 | `lanzador/` | El icono para el menú HOME y el guion que lo genera |
 | `herramientas/` | Pruebas automáticas en el emulador Azahar: recorrer pisos, forzar combates, fotos, depurador |
 
 ## Cómo poner los archivos de tu ISO
-La 3DS **no lee la ISO**: hay que sacar de ella cuatro archivos y copiarlos a la SD.
+La 3DS **no lee la ISO**. Estos programas sacan de ella lo que hace falta, lo comprueban y lo dejan en su carpeta de la SD:
+
+| Tengo… | Descarga |
+|---|---|
+| PC con Windows | [**P4Preparar.exe**](https://raw.githubusercontent.com/nictambulos/p4-3ds-beta/main/P4Preparar.exe) |
+| Solo un móvil Android (5.0 o más) | [**P4SD.apk**](https://raw.githubusercontent.com/nictambulos/p4-3ds-beta/main/P4SD.apk) |
+| PC con Linux | [p4preparar](https://raw.githubusercontent.com/nictambulos/p4-3ds-beta/main/p4preparar) (por terminal: `./p4preparar juego.iso /ruta/de/la/SD`) |
 
 **Necesitas**
-- Tu propia copia de *Persona 4* de PS2, **versión americana (SLUS-21782)**, pasada a ISO. Aquí no se da ni se enlaza.
+- Tu propia copia de *Persona 4* de PS2, **versión americana (SLUS-21782)**, en un archivo `.iso`. Aquí no se da ni se enlaza.
 - Una 3DS con Luma3DS y el Homebrew Launcher, y unos **4 GB libres** en la SD.
-- El programa del port, `Persona4Port.3dsx`. **No está en este repo** (contiene código del juego). **Sin él, los pasos de abajo no bastan para jugar.**
+- El programa del port, `Persona4Port.3dsx`. **No sale de la ISO y no está en este repo** (contiene código del juego). **Sin él no se puede jugar.** Si tienes el original, el preparador le pone los parches de este repo.
 
-**Pasos**
+### En Windows
+1. Mete la SD de la 3DS en el PC y abre `P4Preparar.exe`. Windows puede avisar de que no conoce el programa, porque no está firmado; el código está en `preparador/pc`.
+2. Elige tu ISO, luego la SD y, si lo tienes, tu `Persona4Port.3dsx`.
+3. Pulsa **Preparar la SD** y espera al mensaje final. Puede tardar bastante, según la SD.
+
+### En Android, sin PC
+1. Pon la SD en el móvil: en su ranura o con un **lector de tarjetas USB** (adaptador OTG).
+2. Descarga `P4SD.apk`, ábrelo y permite instalar apps de esa fuente. El código está en `preparador/android`.
+3. Elige tu ISO, que tiene que estar guardada en el móvil, y luego la SD. En el selector entra en la **tarjeta** y pulsa **Usar esta carpeta** (o **Seleccionar**, según tu Android). Si no te deja elegir la tarjeta entera, elige la carpeta `3ds`.
+4. Si lo tienes, elige tu `Persona4Port.3dsx`.
+5. Pulsa **Preparar la SD** y deja la app abierta hasta el final. Luego expulsa la SD desde los ajustes del móvil.
+
+La app está probada en un Android 7.1 virtual con una memoria USB como SD; **en móviles reales todavía no**. El programa de Windows está probado con Wine.
+
+### A mano
 1. En el PC, abre la ISO con [7-Zip](https://www.7-zip.org/) (clic derecho → *Abrir archivo*) o móntala con doble clic.
 2. Busca estos cuatro archivos y cópialos **enteros, sin abrirlos ni descomprimirlos**:
 
@@ -54,8 +76,9 @@ La 3DS **no lee la ISO**: hay que sacar de ella cuatro archivos y copiarlos a la
            └── ENV.CVM             ← de tu ISO
    ```
 
-4. Para tener sonido, ejecuta una vez **DSP1** en la 3DS (crea `3ds/dspfirm.cdc`).
-5. Expulsa la SD con seguridad, ponla en la consola y abre **Persona4Port** desde el Homebrew Launcher, o desde el icono del QR de más abajo.
+4. Expulsa la SD con seguridad, ponla en la consola y abre **Persona4Port** desde el Homebrew Launcher, o desde el icono del QR de más abajo.
+
+**Para tener sonido**, ejecuta una vez **DSP1** en la 3DS (crea `3ds/dspfirm.cdc`).
 
 **Qué funciona solo con eso:** en el emulador Azahar arranca y llega al menú de cargar partida, **en inglés** y con la pantalla de abajo sin adornos.
 El español, la wiki y la pantalla de abajo nueva usan archivos aparte (`e2.bin`, `abajo.bin`, `wiki.bin`, `tele.bin`) que no se publican porque llevan guion o imágenes del juego.
