@@ -27,7 +27,9 @@ static __attribute__((noinline,section(".t.0"))) void cierra(vt*w,u16*ix,int c,u
     PON(12,1); PON(20,1);
     inicia(w,4*c,0,m?1:0);
     { u32 t=V(0x939064),f=(t>>1)&7;
-      if((t&1)&&((t>>12)&3)==1&&(f==5||f==6)&&V(G_+0x38)){  // PS2: lo translucido pinta sin tapar la profundidad; solo lo macizo la escribe
+      if((t&1)&&!f&&((t>>12)&3)==1&&V(G_+0x38)){            // prueba "nunca": solo color, jamas profundidad
+        u32 zw; LEE(8,&zw); PON(8,0); crudo(3,t&~0x300fu); pinta(3,ix,6*c); PON(8,zw); crudo(3,t);
+      } else if((t&1)&&((t>>12)&3)==1&&(f==5||f==6)&&V(G_+0x38)){  // PS2: lo translucido pinta sin tapar la profundidad; solo lo macizo la escribe
         u32 zw; LEE(8,&zw);
         crudo(3,t&~0x3000u); pinta(3,ix,6*c);
         PON(8,0); crudo(3,(t&~0x300eu)|4u); pinta(3,ix,6*c); PON(8,zw); crudo(3,t);
