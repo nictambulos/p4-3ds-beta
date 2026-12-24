@@ -95,6 +95,8 @@ static int graba(const C*car,const C*nom,const C*tmpn,const uint8_t*b,uint32_t n
 static int programa(const C*src,const C*car){
     C en[RUTA]; junta(en,RUTA,car,T("Persona4Port.3dsx")); uint32_t n=0; const C*p=src&&src[0]?src:en; uint8_t*b=lee(p,&n); if(!b) return src&&src[0]?-1:0;
     uint32_t c=crc(0,b,n); int r=-1;
+    C bak[RUTA]; junta(bak,RUTA,car,T("Persona4Port_original.bak"));
+    if(p==en&&!(n==FIN_N&&c==FIN_C)&&!(n==BASE_N&&c==BASE_C)){ uint32_t m=0; uint8_t*o=lee(bak,&m); if(o&&m==BASE_N&&crc(0,o,m)==BASE_C){ free(b); b=o; n=m; c=BASE_C; p=bak; } else free(o); }  // hay una version anterior: se parte de la copia original
     if(n==FIN_N&&c==FIN_C) r=p==en||graba(car,T("Persona4Port.3dsx"),T("Persona4Port.tmp"),b,n)?1:-1;
     else if(n==BASE_N&&c==BASE_C){
         uint8_t*z=malloc(FIN_N); uint32_t k=0,o=0;
