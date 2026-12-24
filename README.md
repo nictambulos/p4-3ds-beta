@@ -18,20 +18,33 @@ Por eso, **clonar este repo no basta para jugar**: los parches se aplican sobre 
 |---|---|
 | `parches/` | `fix.py`: todos los cambios sobre el ejecutable base, cada uno con su motivo |
 | `modulos/` | Código C añadido: pantalla de abajo, wiki, niebla, sombras, partículas, cámara, palanca |
+| `P4.cia` | El icono del menú HOME, listo para instalar |
 | `lanzador/` | El icono para el menú HOME y el guion que lo genera |
 | `herramientas/` | Pruebas automáticas en el emulador Azahar: recorrer pisos, forzar combates, fotos, depurador |
 
-## Icono en el menú HOME
-`lanzador/Persona4Beta.cia` pone el logo en el menú HOME de la 3DS, que lo hace girar. **Es solo un acceso directo, no lleva el juego:** abre
-`sdmc:/3ds/Persona4Port/Persona4Port.3dsx`, que tienes que tener tú. Hace falta Luma3DS y el Homebrew Launcher instalado.
+## Instalar el icono con el QR
+**Este QR no instala el juego.** Pone el logo en el menú HOME de la 3DS (que lo hace girar) y ese icono abre
+`sdmc:/3ds/Persona4Port/Persona4Port.3dsx`. **Si no tienes ya ese archivo en tu SD, el icono no podrá abrir nada.**
 
-| Página del repo | Instalar el icono (FBI → Remote Install → Scan QR Code) |
-|---|---|
-| ![QR del repo](docs/qr_repo.png) | ![QR del lanzador](docs/qr_lanzador.png) |
+Necesitas una 3DS con Luma3DS, FBI y el Homebrew Launcher instalado, y conexión wifi. Luego:
 
-> Los QR solo funcionan con el repo público. El icono **no se ha probado todavía en una consola**.
+1. Abre **FBI** → **Remote Install** → **Scan QR Code**.
+2. Apunta a este código y acepta la instalación:
+
+![QR para instalar el icono](docs/qr_instalar.png)
+
+**Si no lo lee**, en FBI entra en **Remote Install** → **Manually enter URL(s)** y escribe:
+`https://raw.githubusercontent.com/nictambulos/p4-3ds-beta/main/P4.cia`
+También puedes bajar [`P4.cia`](https://raw.githubusercontent.com/nictambulos/p4-3ds-beta/main/P4.cia) en el PC, copiarlo a la SD e instalarlo desde FBI → **SD**.
+
+La cámara del móvil solo descarga el archivo: hay que escanearlo **desde FBI**. La instalación está probada en el emulador Azahar; **en una consola todavía no**.
 
 Sale de la plantilla de [RetroArchForwarder3DS](https://github.com/Fadgiras/RetroArchForwarder3DS) (licencia MIT, incluida). El logo es un dibujo propio.
+
+## Compartir esta página
+Este otro QR es para el móvil y solo abre el repo. **No lo escanees con FBI.**
+
+![QR de la página](docs/qr_repo.png)
 
 ## Qué añade el port
 - Pantalla ampliada a los bordes de la 3DS, con menús y retratos recolocados.
