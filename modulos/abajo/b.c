@@ -48,7 +48,7 @@ typedef struct{
   int wok,n,sel,todos,cua,vista,tick,ent,ley; void*wh; FICHA*f; u8*buf; u32 mayor; u32 bits[8]; u32 of[NV+1]; u16 pal[256];
   int tok,cat,ucat,pos[6],de,nieve,mant,cuenta,yendo; void*th; u32 trec,tn[6],tp[6]; u8*foto; u32 az;
   int ajok; u8 aj[4]; int hm,parte,sal0,tienda,luego,quieto;
-  int nada; int ec,ev,et,em,op; u32 vm[2]; int vf,vc; u8*tod; const u8*p; u32 tl,tt,m0,mx,ms; int mn,lento;
+  int nada; int ec,ev,et,em,op; u32 vm[2]; int vf,vc; u8*tod; const u8*p; u32 tl,tt,m0,mx,ms; int mn,lento; void *mapcache;
 } EW;
 #define W ((EW*)0x98ed00)
 _Static_assert(sizeof(EW)<0xc00,"EW pisa la tabla de 0x98f980");
@@ -155,8 +155,43 @@ static NI int partes(u32 a,u32 b){ int q=0,i; u32 r=0; if(!b) return 0; for(i=31
 #define K_PA C5(236,232,220)
 #define K_PU C5(255,110,0)
 #define K_CO C5(40,120,240)
+// Exact input snapshot for the map. Reuse the existing framebuffer when nothing
+// visible has changed. The cache is optional if the heap is exhausted.
+typedef struct {
+  u32 cells[1536], visible[12], state[4], chests[24];
+  u16 player;
+  int has_visible, valid;
+} MAPCACHE;
+static NI int igual_palabras(const u32*a,const u32*b,int n){
+  int i; for(i=0;i<n;i++) if(a[i]!=b[i]) return 0; return 1;
+}
+static NI int mapa_igual(int entera){
+  MAPCACHE*m=(MAPCACHE*)W->mapcache;
+  const u32*c=(const u32*)(CAMPO+0x54);
+  const u32*v=(const u32*)I(0x764658);
+  u32 st[4]={(u32)EST[4],(u32)EST[5],(u32)EST[3],(u32)I(CAMPO+0x44)};
+  u32 ch[24]; int i,k,ok;
+  if(!m){ m=pide(sizeof(MAPCACHE)); if(!m) return 0; W->mapcache=m; m->valid=0; }
+  for(i=0;i<8;i++){
+    int a=0x7e80a0+i*0x168;
+    ch[3*i]=I(a)!=0;
+    ch[3*i+1]=ch[3*i]?(u32)I(a+0x150):0;
+    ch[3*i+2]=ch[3*i]?(u32)I(a+0x158):0;
+  }
+  ok=!entera&&m->valid&&m->has_visible==(v!=0)
+     &&igual_palabras(m->state,st,4)&&igual_palabras(m->chests,ch,24)
+     &&m->player==*(const u16*)(CAMPO+0x46)
+     &&(!v||igual_palabras(m->visible,v,12))
+     &&igual_palabras(m->cells,c,1536);
+  if(ok) return 1;
+  copia(m->cells,c,0x1800); if(v) copia(m->visible,v,48);
+  copia(m->state,st,sizeof(st)); copia(m->chests,ch,sizeof(ch));
+  m->player=*(const u16*)(CAMPO+0x46); m->has_visible=v!=0; m->valid=1;
+  return 0;
+}
 static NI void mapa(int entera){
   char b[24]; const u16*vis=(const u16*)I(0x764658); int x,y,tot=0,ex=0,i,p=EST[4]-1;
+  if(mapa_igual(entera)){ W->parte=2; return; }
   if(!entera) resta(6,142,34,236);
   for(y=0;y<24;y++) for(x=0;x<16;x++){
     u8*c=CEL(x,y); if(c[0]!=1) continue; tot++; if(!VIS(x,y)) continue; ex++;
@@ -307,7 +342,7 @@ U int bdibuja(void){ // 1 = pagina dibujada; 0 = faltan los archivos, que dibuje
   if(!misma) cabeza();
   if(p<SAL&&!(misma&&(p==MAPA||p==AJU))) resta(0,320,32,240);
   if(p==HOY) hoy(); else if(p==MAPA) mapa(!misma); else if(p==AJU) ajustes(!misma); else if(p==TIT) firma(); else if(p==WIKI) wiki(); else if(p>=SAL) saltos();
-  W->ult=p; if(!W->ef){ if(W->parte) saca(6,142); else saca(0,320); }
+  W->ult=p; if(!W->ef&&W->parte!=2){ if(W->parte) saca(6,142); else saca(0,320); }
   return 1;
 }
 static const s16 TX[5]={0,62,136,224,320};
@@ -405,7 +440,9 @@ extern int registra(const char*,...);
 U void bpaso(void){ // cada vuelta del juego; mide lo que cuesta la pantalla de abajo y lo deja en el registro
   u32 a=reloj(),v=a-W->m0; W->m0=a; if(v<40000000) W->lento+=((int)v-W->lento)/16;   // media de lo que tarda una vuelta (268 = 1 us)
   paso();
+#ifdef PERF_LOG
   a=reloj()-a; W->ms+=a>>8; if(a>W->mx) W->mx=a; if(++W->mn==512){ registra("ABAJO pag %d media %d us max %d us vuelta %d us\n",pagina(),(int)(W->ms>>9),(int)(W->mx>>8),W->lento>>8); W->mn=0; W->ms=W->mx=0; }
+#endif
 }
 static NI void paso(void){
   encuentro(); vuelve(); trasborda();
