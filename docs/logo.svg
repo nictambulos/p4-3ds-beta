@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 180" role="img" aria-labelledby="title desc">
+  <title id="title">P4 Port 3DS Beta</title>
+  <desc id="desc">Yellow and charcoal typography for the unofficial port project.</desc>
+  <rect x="2" y="2" width="556" height="176" rx="18" fill="#21232a"/>
+  <path d="M20 146 65 22h20L40 146z" fill="#f3c83d"/>
+  <text x="91" y="105" fill="#f3c83d" font-family="sans-serif" font-weight="900" font-size="78" letter-spacing="-3">P4 PORT</text>
+  <path d="M94 119h430" stroke="#f3c83d" stroke-width="3"/>
+  <text x="96" y="150" fill="#fff" font-family="sans-serif" font-weight="700" font-size="23" letter-spacing="5">3DS · BETA</text>
+</svg>
