@@ -119,7 +119,7 @@ static void carpeta(FILE*f,uint32_t lba,uint32_t tam,int h){
     free(b);
 }
 static I64 hecho,total; static uint8_t*bu;
-static void paso(I64 n){ hecho+=n; avance(total?(int)(hecho*1000/total):0); }
+static void paso(I64 n){ hecho+=n; avance(total?(int)(hecho*990/total):0); }
 // Compare an existing CVM with its ISO bytes before skipping it.
 static int coincide(FILE*f,I64 pos,I64 n,const C*path){
     FILE*g=abre(path,"rb"); if(!g) return 0;
@@ -225,7 +225,7 @@ static int prepara(const C*iso,const C*sd,const C*prog){
     I64 l=libre(car); if(l>=0&&l<falta+(16<<20)){ di("ERROR: no hay sitio en la SD: hacen falta %d MB y quedan %d MB.",(int)(falta>>20)+16,(int)(l>>20)); fclose(f); return 2; }
     for(int i=0;i<4;i++){ if(!pone[i]){ di("%s ya estaba en la SD.",A[i].n); continue; } if(!copia(f,A[i].pos,A[i].tam,car,A[i].w,A[i].n)){ fclose(f); if(cancela) di("Cancelado. Puedes volver a empezar cuando quieras."); return 2; } }
     fclose(f); if(raro) di("Aviso: alg\xc3\xban archivo no mide lo mismo que el m\xc3\xado; puede que tu ISO est\xc3\xa9 modificada.");
-    int r=programa(prog,car); avance(1000);
+    int r=programa(prog,car); if(r==1) avance(1000);
     if(r==1){ di("LISTO: todo est\xc3\xa1 en su sitio. Expulsa la SD con seguridad y abre Persona4Port en la 3DS."); return 0; }
     if(r<0) di("Los datos del juego est\xc3\xa1n listos, pero ese Persona4Port.3dsx no es el que usa este programa (o no se pudo grabar). No lo he tocado.");
     else di("Los datos del juego est\xc3\xa1n listos. FALTA el programa Persona4Port.3dsx: no sale de la ISO y no se puede incluir aqu\xc3\xad. Sin \xc3\xa9l no se puede jugar.");
@@ -257,7 +257,15 @@ static void etiquetas(void){
 static LRESULT CALLBACK pv(HWND h,UINT m,WPARAM w,LPARAM l){
     if(m==WM_COMMAND){ int k=LOWORD(w); if(k==21&&!corre){english=!english; etiquetas(); return 0;} if(k>=10&&k<13&&!corre) elige(k-10);
         if(k==20){ if(corre){ cancela=1; di("Cancelando..."); } else if(!R[0][0]||!R[1][0]) di("Elige primero la ISO y la SD."); else{ corre=1; cancela=0; for(int i=0;i<3;i++) EnableWindow(Bs[i],0); SetWindowTextW(Bt,english?L"Cancel":L"Cancelar"); EnableWindow(Lang,0); CloseHandle(CreateThread(0,0,hilo,0,0,0)); } } return 0; }
-    if(m==WM_APP){ corre=0; for(int i=0;i<3;i++) EnableWindow(Bs[i],1); EnableWindow(Lang,1); etiquetas(); MessageBeep(w?MB_ICONWARNING:MB_OK); return 0; }
+    if(m==WM_APP){
+        corre=0; for(int i=0;i<3;i++) EnableWindow(Bs[i],1); EnableWindow(Lang,1);
+        SetWindowTextW(Bt,english?L"Prepare SD":L"Preparar la SD");
+        // Keep the last diagnostic in Tx. The language labels must not reset it.
+        if(w==0) MessageBoxW(V,english?L"SD preparation completed successfully. Safely eject the SD before removing it.":L"La SD se prepar\x00f3 correctamente. Exp\x00falsala de forma segura antes de retirarla.",english?L"Preparation complete":L"Preparaci\x00f3n completada",MB_OK|MB_ICONINFORMATION);
+        else if(cancela) MessageBoxW(V,english?L"Preparation was cancelled.":L"La preparaci\x00f3n se cancel\x00f3.",english?L"Cancelled":L"Cancelado",MB_OK|MB_ICONWARNING);
+        else MessageBoxW(V,english?L"Preparation did not finish successfully. Check the message in the window.":L"La preparaci\x00f3n no termin\x00f3 correctamente. Revisa el mensaje de la ventana.",english?L"Check preparation":L"Revisar preparaci\x00f3n",MB_OK|MB_ICONWARNING);
+        return 0;
+    }
     if(m==WM_CLOSE&&corre){ di("Espera a que termine o pulsa Cancelar."); return 0; }
     if(m==WM_DESTROY){ PostQuitMessage(0); return 0; } return DefWindowProcW(h,m,w,l);
 }
