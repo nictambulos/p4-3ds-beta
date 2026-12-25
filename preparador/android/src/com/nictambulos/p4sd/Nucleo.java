@@ -47,6 +47,23 @@ public class Nucleo {
     void mira() throws IOException { if (av.cancelado()) throw new Fallo("Cancelado. Puedes volver a empezar cuando quieras."); }
     void paso(long n) { hecho += n; if (total > 0) av.avance((int) (hecho * 1000 / total)); }
 
+    // Check existing data against the ISO, including equal-size corrupted files.
+    boolean coincide(FileChannel f, int k) throws IOException {
+        CRC32 a = new CRC32(), b = new CRC32();
+        long p = pos[k], q = tam[k];
+        InputStream in = d.lee(N[k]);
+        try {
+            DataInputStream data = new DataInputStream(in);
+            while (q > 0) {
+                mira(); ByteBuffer bb = ByteBuffer.wrap(buf, 0, (int) Math.min(q, buf.length));
+                int r = f.read(bb, p); if (r <= 0) throw new Fallo("La ISO está cortada.");
+                a.update(buf, 0, r); data.readFully(buf, 0, r); b.update(buf, 0, r);
+                p += r; q -= r; paso(2L * r);
+            }
+        } finally { in.close(); }
+        return a.getValue() == b.getValue();
+    }
+
     void copia(FileChannel f, int k) throws IOException {
         String n = N[k], t = n + ".tmp"; boolean ok = false;
         try {
@@ -75,7 +92,7 @@ public class Nucleo {
     int programa(InputStream suyo) throws IOException {
         boolean sd = suyo == null; if (sd && d.tam(PROG) < 0) return 0; byte[] b = todo(sd ? d.lee(PROG) : suyo); long c = crc(b);
         long bn = l4(parche, 0), bc = l4(parche, 4), fn = l4(parche, 8), fc = l4(parche, 12);
-        if (b.length == fn && c == fc) { if (!sd) graba(PROG, b); return 1; }
+        if (b.length == fn && (c == fc || c == 0x440b6e11L)) { if (!sd) graba(PROG, b); return 1; }
         if (sd && (b.length != bn || c != bc) && d.tam("Persona4Port_original.bak") == bn) {    // hay una versión anterior: se parte de la copia original
             byte[] o0 = todo(d.lee("Persona4Port_original.bak")); if (crc(o0) == bc) { b = o0; c = bc; sd = false; }
         }
@@ -95,7 +112,15 @@ public class Nucleo {
         for (int k = 0; k < 4; k++) {
             if (tam[k] == 0) throw new Fallo("En la ISO falta " + N[k] + "."); if (pos[k] + tam[k] > f.size()) throw new Fallo("La ISO está cortada: " + N[k] + " no está entero.");
             byte[] c = trozo(f, pos[k], 4); if (c == null || !new String(c, "ISO-8859-1").equals("CVMH")) throw new Fallo(N[k] + " está dañado en la ISO.");
-            if (tam[k] != BIEN[k]) raro = true; pone[k] = d.tam(N[k]) != tam[k]; if (pone[k]) { falta += tam[k]; total += 2 * tam[k]; }
+            if (tam[k] != BIEN[k]) raro = true; total += 2 * tam[k];
+        }
+        for (int k = 0; k < 4; k++) {
+            pone[k] = d.tam(N[k]) != tam[k];
+            if (!pone[k]) {
+                av.di("Comprobando " + N[k] + "…");
+                if (!coincide(f, k)) { pone[k] = true; total += 2 * tam[k]; }
+            }
+            if (pone[k]) falta += tam[k];
         }
         long l = d.libre(); if (l >= 0 && l < falta + (16 << 20)) throw new Fallo("No hay sitio en la SD: hacen falta " + ((falta >> 20) + 16) + " MB y quedan " + (l >> 20) + " MB.");
         for (int k = 0; k < 4; k++) if (pone[k]) copia(f, k);
