@@ -1,6 +1,6 @@
 # Persona 4 (PS2) → Nintendo 3DS · BETA
 
-![logo](docs/logo.png)
+![logo](docs/logo.svg)
 
 **Port no oficial hecho con IA.** El trabajo técnico (parches, código C, herramientas, traducción de la interfaz y pruebas) lo hizo
 **Claude**, la IA de Anthropic, con Claude Code. La dirección, las ideas y las pruebas en una 3DS real son de quien publica este repo.
@@ -13,19 +13,22 @@
 - **Destellos de combate y luces:** corregido el cálculo de su posición.
 - **Programas nuevos:** preparan la SD a partir de tu ISO, en Windows, Linux o Android.
 
-Si ya preparaste la SD antes, vuelve a pasar el programa (con el `.3dsx` original o dejando el que ya tienes) para tener la versión 18. Tus partidas no se tocan.
+Si ya preparaste la SD antes, vuelve a pasar el preparador con el `.3dsx` incluido para tener la versión 18. Tus partidas no se tocan.
 
 Probada en el emulador Azahar (combates, saltos entre pisos, calendario, diálogos) sin caídas. **En una 3DS real la versión 18 aún no se ha probado a fondo.**
 
-## Qué NO hay aquí
-Este repo **no incluye el juego** ni nada sacado de él: ni la ISO, ni `DATA.CVM`, ni el ejecutable convertido, ni música, imágenes o
-guion (tampoco el guion traducido). *Persona 4* es de **ATLUS / SEGA**. Este proyecto no tiene relación con ellas ni está aprobado por ellas.
+## Archivos incluidos y requisitos
 
-Por eso, **clonar este repo no basta para jugar**: los parches se aplican sobre un `.3dsx` base que no se distribuye. Los pasos para tu ISO están en [Cómo poner los archivos de tu ISO](#cómo-poner-los-archivos-de-tu-iso).
+El repositorio incluye `Persona4Port.3dsx` (beta 18) y `P4.cia` (icono de acceso directo al menú HOME). El ejecutable contiene código del juego original. El CIA solo instala el icono y requiere el 3DSX en la SD.
+
+Este proyecto no distribuye la ISO, los archivos CVM, música, imágenes ni guion del juego. Necesitas tu propia copia de Persona 4 de PS2, versión estadounidense (SLUS-21782). Persona 4 pertenece a ATLUS / SEGA y este proyecto no está afiliado ni aprobado por ellas.
+
+Descarga [Persona4Port.3dsx](https://raw.githubusercontent.com/nictambulos/p4-3ds-beta/main/Persona4Port.3dsx) y selecciónalo en el preparador al elegir tu ISO y la SD. Consulta [Cómo poner los archivos de tu ISO](#cómo-poner-los-archivos-de-tu-iso).
 
 ## Qué hay
 | Carpeta | Contenido |
 |---|---|
+| `Persona4Port.3dsx` | Ejecutable del port, beta 18 |
 | `parches/` | `fix.py`: todos los cambios sobre el ejecutable base, cada uno con su motivo |
 | `modulos/` | Código C añadido: pantalla de abajo, wiki, niebla, sombras, partículas, cámara, palanca |
 | `P4Preparar.exe`, `P4SD.apk`, `p4preparar` | Preparan la SD con tu ISO en Windows, Android y Linux |
@@ -33,6 +36,16 @@ Por eso, **clonar este repo no basta para jugar**: los parches se aplican sobre 
 | `P4.cia` | El icono del menú HOME, listo para instalar |
 | `lanzador/` | El icono para el menú HOME y el guion que lo genera |
 | `herramientas/` | Pruebas automáticas en el emulador Azahar: recorrer pisos, forzar combates, fotos, depurador |
+
+## English builder and FTP
+
+The [English builder](preparador/english/README.md) prepares your own US ISO to a local folder or transfers the prepared files to your 3DS over FTP. It requires Python 3 and the included native preparer. Native error diagnostics may still be in Spanish.
+
+```sh
+python3 preparador/english/p4_builder.py /path/to/game.iso --ftp 192.168.1.50 --port 5000 --user anonymous
+```
+
+Use only a trusted local network for plain FTP. See the English guide for FTPS, local output and the 3DSX-only option.
 
 ## Cómo poner los archivos de tu ISO
 La 3DS **no lee la ISO**. Estos programas sacan de ella lo que hace falta, lo comprueban y lo dejan en su carpeta de la SD:
@@ -46,7 +59,7 @@ La 3DS **no lee la ISO**. Estos programas sacan de ella lo que hace falta, lo co
 **Necesitas**
 - Tu propia copia de *Persona 4* de PS2, **versión americana (SLUS-21782)**, en un archivo `.iso`. Aquí no se da ni se enlaza.
 - Una 3DS con Luma3DS y el Homebrew Launcher, y unos **4 GB libres** en la SD.
-- El programa del port, `Persona4Port.3dsx`. **No sale de la ISO y no está en este repo** (contiene código del juego). **Sin él no se puede jugar.** Si tienes el original, el preparador le pone los parches de este repo.
+- El programa del port, [`Persona4Port.3dsx`](https://raw.githubusercontent.com/nictambulos/p4-3ds-beta/main/Persona4Port.3dsx), incluido en este repositorio. También puedes usar una copia base compatible para que el preparador aplique los parches.
 
 ### En Windows
 1. Mete la SD de la 3DS en el PC y abre `P4Preparar.exe`. Windows puede avisar de que no conoce el programa, porque no está firmado; el código está en `preparador/pc`.
@@ -79,7 +92,7 @@ La app está probada en un Android 7.1 virtual con una memoria USB como SD; **en
    SD:/
    └── 3ds/
        └── Persona4Port/
-           ├── Persona4Port.3dsx   ← el programa (no incluido)
+           ├── Persona4Port.3dsx   ← el programa incluido
            ├── DATA.CVM            ← de tu ISO
            ├── BTL.CVM             ← de tu ISO
            ├── BGM.CVM             ← de tu ISO
@@ -142,4 +155,4 @@ python3 parches/fix.py salida.3dsx hd es
 ```
 
 ---
-*English: unofficial, AI-made (Claude, by Anthropic) beta port of Persona 4 (PS2) to the Nintendo 3DS. Patches and tools only; no game files are included. Not affiliated with ATLUS or SEGA.*
+*English: unofficial, AI-made (Claude, by Anthropic) beta port of Persona 4 (PS2) to the Nintendo 3DS. Includes the beta 18 .3dsx, the HOME menu icon .cia, patches and tools. The game ISO and assets are not included. Not affiliated with ATLUS or SEGA.*
