@@ -12,7 +12,7 @@ enciclopedia de Personas y recorre los saltos desde la pantalla inferior.
 
 ## Empieza aquí
 
-- [English Preview 2 · paquete y fuentes](https://github.com/nictambulos/p4-3ds-beta/releases/tag/english-preview-2)
+- [English revisión 3 · paquete](https://github.com/nictambulos/p4-3ds-beta/releases/tag/english-revision-3) · [revisión 2](https://github.com/nictambulos/p4-3ds-beta/releases/tag/english-preview-2)
 - [Preparador Windows](P4Preparar.exe) · [Linux](p4preparar) · [Android](P4SD.apk)
 - [Guía del preparador y cambio español ↔ inglés](preparador/english/README.md)
 - [3DSX español beta 18](Persona4Port.3dsx) · [Acceso directo HOME](P4.cia)
@@ -68,7 +68,7 @@ pueden aparecer en español.
 Las pruebas del preparador incluyen archivos corruptos del mismo tamaño,
 paquetes inválidos y restauración. La beta puede colgarse en escenas cargadas.
 Pesca, avisos de combate y algunos efectos gráficos siguen pendientes de
-pruebas. La versión inglesa es experimental. Los vídeos requieren recursos
+pruebas. La revisión inglesa 3 corrige etiquetas y biografías y reduce redibujados del mapa inferior. Falta validar una partida completa y medir el rendimiento en una Old 3DS real. Los vídeos requieren recursos
 convertidos que no se incluyen. No se garantiza una partida completa sin fallos.
 
 ## Sonido y acceso directo
