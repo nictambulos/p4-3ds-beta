@@ -6,6 +6,8 @@
 #include <string.h>
 #include <stdint.h>
 #include <stdarg.h>
+#include <errno.h>
+static void di(const char*f,...);
 #include "parche.h"
 #ifdef _WIN32
 #define UNICODE
@@ -22,14 +24,21 @@ typedef wchar_t C; typedef __int64 I64;
 #define donde _ftelli64
 #define junta(d,n,a,b) _snwprintf(d,n,L"%ls\\%ls",a,b)
 #define borra(p) DeleteFileW(p)
-#define crea(p) CreateDirectoryW(p,0)
+#define crea(p) (!CreateDirectoryW(p,0))
 static int mueve(const C*a,const C*b){ return MoveFileExW(a,b,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)?0:-1; }
 static int existe(const C*p){ return GetFileAttributesW(p)!=INVALID_FILE_ATTRIBUTES; }
+static int directorio(const C*p){ DWORD a=GetFileAttributesW(p); return a!=INVALID_FILE_ATTRIBUTES && (a&FILE_ATTRIBUTE_DIRECTORY); }
+static int igual3ds(const C*p){ return !_wcsicmp(p,L"3ds"); }
+static void fallo_carpeta(const C*p,DWORD e){
+    char ruta[4096]={0}; WideCharToMultiByte(CP_UTF8,0,p,-1,ruta,sizeof ruta,0,0);
+    di("ERROR: no puedo crear %s (Windows %lu). Comprueba permisos y bloqueo de escritura.",ruta,(unsigned long)e);
+}
 static I64 libre(const C*p){ ULARGE_INTEGER u; return GetDiskFreeSpaceExW(p,&u,0,0)?(I64)u.QuadPart:-1; }
 static void aldisco(FILE*f){ fflush(f); FlushFileBuffers((HANDLE)_get_osfhandle(_fileno(f))); }
 
 #else
 #include <sys/stat.h>
+#include <strings.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
 typedef char C; typedef long long I64;
@@ -42,6 +51,9 @@ typedef char C; typedef long long I64;
 #define crea(p) mkdir(p,0755)
 #define mueve(a,b) rename(a,b)
 static int existe(const C*p){ return !access(p,F_OK); }
+static int directorio(const C*p){ struct stat st; return !stat(p,&st) && S_ISDIR(st.st_mode); }
+static int igual3ds(const C*p){ return !strcasecmp(p,"3ds"); }
+static void fallo_carpeta(const C*p,int e){ di("ERROR: no puedo crear %s (%s). Comprueba permisos y bloqueo de escritura.",p,strerror(e)); }
 static I64 libre(const C*p){ struct statvfs v; return statvfs(p,&v)?-1:(I64)v.f_bavail*v.f_frsize; }
 static void aldisco(FILE*f){ fflush(f); fsync(fileno(f)); }
 #endif
@@ -105,6 +117,25 @@ static int programa(const C*src,const C*car){
     }
     free(b); return r;
 }
+// Acepta la raiz de la SD o su carpeta 3ds, incluso con separador final.
+static int es_3ds(const C*sd){
+    size_t n=0; while(sd[n]) n++;
+    while(n && (sd[n-1]=='/' || sd[n-1]=='\\')) n--;
+    size_t a=n; while(a && sd[a-1]!='/' && sd[a-1]!='\\') a--;
+    if(n-a!=3) return 0;
+    C nombre[4]={sd[a],sd[a+1],sd[a+2],0}; return igual3ds(nombre);
+}
+static int asegura(const C*p){
+    if(directorio(p)) return 1;
+    if(!crea(p)) return 1;
+#ifdef _WIN32
+    DWORD e=GetLastError();
+#else
+    int e=errno;
+#endif
+    if(directorio(p)) return 1;
+    fallo_carpeta(p,e); return 0;
+}
 // 0 = todo listo; 1 = datos listos, falta el programa; 2 = error
 static int prepara(const C*iso,const C*sd,const C*prog){
     uint8_t s[2048]; hecho=total=0; idtam=0; for(int i=0;i<4;i++) A[i].pos=A[i].tam=0; if(!bu) bu=malloc(TR);
@@ -120,8 +151,16 @@ static int prepara(const C*iso,const C*sd,const C*prog){
         if(salta(f,A[i].pos,SEEK_SET)||fread(s,1,16,f)!=16||memcmp(s,"CVMH",4)){ di("ERROR: %s est\xc3\xa1 da\xc3\xb1""ado en la ISO.",A[i].n); fclose(f); return 2; }
         if(A[i].tam!=A[i].bien) raro=1;
     }
-    if(!existe(sd)){ di("ERROR: no encuentro la carpeta de la SD."); fclose(f); return 2; }
-    junta(p,RUTA,sd,T("3ds")); crea(p); junta(car,RUTA,p,T("Persona4Port")); crea(car); if(!existe(car)){ di("ERROR: no puedo crear 3ds/Persona4Port en la SD."); fclose(f); return 2; }
+    size_t longitud=0; while(sd[longitud]) longitud++;
+    if(longitud>RUTA-64){ di("ERROR: la ruta elegida es demasiado larga."); fclose(f); return 2; }
+    if(!directorio(sd)){ di("ERROR: la ruta elegida no es una carpeta disponible. Elige la unidad de la SD o su carpeta 3ds."); fclose(f); return 2; }
+    if(es_3ds(sd)){
+        size_t n=0; while(sd[n]) n++;
+        if(n>=RUTA){ di("ERROR: ruta demasiado larga."); fclose(f); return 2; }
+        memcpy(p,sd,(n+1)*sizeof(C));
+    } else { junta(p,RUTA,sd,T("3ds")); }
+    if(!asegura(p)){ fclose(f); return 2; }
+    junta(car,RUTA,p,T("Persona4Port")); if(!asegura(car)){ fclose(f); return 2; }
     int pone[4]; for(int i=0;i<4;i++){ junta(p,RUTA,car,A[i].w); I64 t=mide(p); pone[i]=t!=A[i].tam; if(pone[i]){ falta+=A[i].tam; total+=2*A[i].tam; } }
     I64 l=libre(car); if(l>=0&&l<falta+(16<<20)){ di("ERROR: no hay sitio en la SD: hacen falta %d MB y quedan %d MB.",(int)(falta>>20)+16,(int)(l>>20)); fclose(f); return 2; }
     for(int i=0;i<4;i++){ if(!pone[i]){ di("%s ya estaba en la SD.",A[i].n); continue; } if(!copia(f,A[i].pos,A[i].tam,car,A[i].w,A[i].n)){ fclose(f); if(cancela) di("Cancelado. Puedes volver a empezar cuando quieras."); return 2; } }
@@ -143,7 +182,7 @@ static void di(const char*f,...){ char b[700]; C w[700]; va_list v; va_start(v,f
     if(consola){ puts(b); fflush(stdout); return; } MultiByteToWideChar(CP_UTF8,0,b,-1,w,700); SendMessageW(Tx,WM_SETTEXT,0,(LPARAM)w); }
 static DWORD WINAPI hilo(void*x){ SetThreadExecutionState(ES_CONTINUOUS|ES_SYSTEM_REQUIRED); int r=prepara(R[0],R[1],R[2]); SetThreadExecutionState(ES_CONTINUOUS); PostMessageW(V,WM_APP,r,0); return 0; }
 static void elige(int k){
-    if(k==1){ BROWSEINFOW b={0}; b.hwndOwner=V; b.lpszTitle=L"Elige la tarjeta SD de la 3DS (la unidad, no una carpeta de dentro)"; b.ulFlags=BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE; PIDLIST_ABSOLUTE i=SHBrowseForFolderW(&b); if(i){ SHGetPathFromIDListW(i,R[1]); CoTaskMemFree(i); size_t n=wcslen(R[1]); if(n&&R[1][n-1]==L'\\') R[1][n-1]=0; } }
+    if(k==1){ BROWSEINFOW b={0}; b.hwndOwner=V; b.lpszTitle=L"Elige la unidad de la SD o su carpeta 3ds"; b.ulFlags=BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE; PIDLIST_ABSOLUTE i=SHBrowseForFolderW(&b); if(i){ C t[RUTA]=L""; if(SHGetPathFromIDListW(i,t)) wcscpy(R[1],t); CoTaskMemFree(i); /* Mantener F:\\ como raiz absoluta. */ } }
     else{ OPENFILENAMEW o={0}; C t[RUTA]=L""; o.lStructSize=sizeof o; o.hwndOwner=V; o.lpstrFile=t; o.nMaxFile=RUTA; o.lpstrFilter=k?L"Persona4Port.3dsx\0*.3dsx\0":L"ISO de PS2\0*.iso\0Todos\0*.*\0"; o.Flags=OFN_FILEMUSTEXIST|OFN_HIDEREADONLY|OFN_NOCHANGEDIR; if(GetOpenFileNameW(&o)) wcscpy(R[k],t); }
     SetWindowTextW(E[k],R[k]);
 }
