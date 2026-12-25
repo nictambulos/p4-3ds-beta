@@ -19,6 +19,7 @@ EN_HASHES = {
     "wiki.bin": "381dc95a12417398f9ca6c1287e92753d3bb596170b74d77db08d6619d2aad09",
     "tele.bin": "c37eee6cbe01065f33170de1c99325360d704caf5f9f7cbce168d45412fda85c",
 }
+EN_PREVIEW3_HASHES = {'Persona4Port.3dsx': '31a0fcec4059a068a256fa606f95fb18adde7df87eb0d9f176f61dfdbde9817d', 'abajo.bin': '1950215cbc8fa2e09ad8ec55abfb8084caa8725344655646c318ba3f2d424cd7', 'wiki.bin': '7fc2d17376e8c2408e455d019f5b848e296194282ad0637dfad40f9ad7c3c27d', 'tele.bin': '55c1529bbe4ce8361ddd472567129ed40f8fd3115d4bbd5d8cc662ee42a1f059'}
 NAMES = {"en": tuple(EN_HASHES), "es": (*EN_HASHES, "e2.bin")}
 MAGIC = {"Persona4Port.3dsx": b"3DSX", "abajo.bin": b"P4AB",
          "wiki.bin": b"WIK3", "tele.bin": b"P4TV"}
@@ -75,10 +76,13 @@ def stage_pack(language, pack, stage):
             head = f.read(4)
         if not head or (name in MAGIC and head != MAGIC[name]):
             raise ValueError("Invalid file header: " + name)
-        if language == "en" and digest(path) != EN_HASHES[name]:
-            raise ValueError("English Preview 2 checksum mismatch: " + name)
         if language == "es" and name == "Persona4Port.3dsx" and digest(path) != SPANISH_PROGRAM_SHA:
             raise ValueError("Spanish 3DSX does not match beta 18.")
+
+    if language == "en":
+        hashes = {name: digest(stage / name) for name in names}
+        if hashes not in (EN_HASHES, EN_PREVIEW3_HASHES):
+            raise ValueError("English pack checksum mismatch or mixed revisions.")
 
 
 def replace_file(src, dest):
