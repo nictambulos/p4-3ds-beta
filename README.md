@@ -1,5 +1,8 @@
 # Persona 4 (PS2) → Nintendo 3DS · BETA
 
+**English Preview 2 (experimental)** — [Download the English build and source](https://github.com/nictambulos/p4-3ds-beta/releases/tag/english-preview-2). Includes English Wiki and Jumps captions. Back up saves before installing. Translations still need proofreading and full playtesting.
+
+
 ![logo](docs/logo.svg)
 
 **Port no oficial hecho con IA.** El trabajo técnico (parches, código C, herramientas, traducción de la interfaz y pruebas) lo hizo
