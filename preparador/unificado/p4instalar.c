@@ -209,7 +209,7 @@ static int prepara(const C*iso,const C*sd){ C car[RUTA],r[RUTA]; r[0]=0; dondeca
     if(ya){ di("Guardando una copia de tus partidas..."); if(!guarda(car,r)){ di("ERROR: no pude copiar tus partidas, as\xc3\xad que no he cambiado el juego. Mira si queda sitio en la SD."); return 2; } }
     int e=prepara1(iso,sd); if(FB){ fclose(FB); FB=0; }
     if(r[0]&&mios(r,car,1)<0&&(mios(r,car,0)<0)){ di("ERROR: revisa tus partidas; la copia buena est\xc3\xa1 en 3ds/Persona4Port/partidas_copia."); return 2; }
-    if(!e) di(ya?"LISTO: juego actualizado y partidas intactas. Expulsa la SD con seguridad y abre Persona4Port en la 3DS.":"LISTO: todo est\xc3\xa1 en su sitio. Expulsa la SD con seguridad y abre Persona4Port en la 3DS."); return e; }
+    if(!e) di(ya?"LISTO: juego actualizado en %s y partidas intactas. Expulsa la SD con seguridad y abre Persona4Port en la 3DS.":"LISTO: juego instalado en %s. Expulsa la SD con seguridad y abre Persona4Port en la 3DS.",ingles?"English":"espa\xc3\xb1ol"); return e; }
 #ifndef _WIN32
 static void avance(int m){ static int u=-1; if(m/10!=u){ u=m/10; printf("\r%3d%%",u); fflush(stdout); } }
 static void di(const char*f,...){ va_list v; va_start(v,f); printf("\r"); vprintf(f,v); printf("\n"); va_end(v); fflush(stdout); }
@@ -220,15 +220,15 @@ static void avance(int m){ static int u=-1; if(m==u) return; u=m; if(!consola) P
 static void di(const char*f,...){ char b[700]; C w[700]; va_list v; va_start(v,f); vsnprintf(b,700,f,v); va_end(v);
     if(consola){ puts(b); fflush(stdout); return; } MultiByteToWideChar(CP_UTF8,0,b,-1,w,700); SendMessageW(Tx,WM_SETTEXT,0,(LPARAM)w); }
 static DWORD WINAPI hilo(void*x){ SetThreadExecutionState(ES_CONTINUOUS|ES_SYSTEM_REQUIRED); int r=prepara(R[0],R[1]); SetThreadExecutionState(ES_CONTINUOUS); PostMessageW(V,WM_APP,r,0); return 0; }
-static HWND Cb;
+static HWND Cb; static int eligio;
 static void elige(int k){
     if(k==1){ BROWSEINFOW b={0}; b.hwndOwner=V; b.lpszTitle=L"Elige la tarjeta SD de la 3DS (la unidad, no una carpeta de dentro)"; b.ulFlags=BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE; PIDLIST_ABSOLUTE i=SHBrowseForFolderW(&b); if(i){ SHGetPathFromIDListW(i,R[1]); CoTaskMemFree(i); size_t n=wcslen(R[1]); if(n&&R[1][n-1]==L'\\') R[1][n-1]=0; } }
     else{ OPENFILENAMEW o={0}; C t[RUTA]=L""; o.lStructSize=sizeof o; o.hwndOwner=V; o.lpstrFile=t; o.nMaxFile=RUTA; o.lpstrFilter=k?L"Persona4Port.3dsx\0*.3dsx\0":L"ISO de PS2\0*.iso\0Todos\0*.*\0"; o.Flags=OFN_FILEMUSTEXIST|OFN_HIDEREADONLY|OFN_NOCHANGEDIR; if(GetOpenFileNameW(&o)) wcscpy(R[k],t); }
     SetWindowTextW(E[k],R[k]);
-    if(k==1&&R[1][0]&&instalado(R[1])){ int i=idioma(R[1]); if(i>=0) SendMessageW(Cb,CB_SETCURSEL,i,0); di("El juego ya est\xc3\xa1 en esta SD: se actualiza sin ISO y con tus partidas a salvo. Comprueba el idioma y pulsa el bot\xc3\xb3n."); }
+    if(k==1&&R[1][0]&&instalado(R[1])){ int i=idioma(R[1]); if(i>=0&&!eligio) SendMessageW(Cb,CB_SETCURSEL,i,0); di("El juego ya est\xc3\xa1 en esta SD: se actualiza sin ISO y con tus partidas a salvo. Comprueba el idioma y pulsa el bot\xc3\xb3n."); }
 }
 static LRESULT CALLBACK pv(HWND h,UINT m,WPARAM w,LPARAM l){
-    if(m==WM_COMMAND){ int k=LOWORD(w); if(k>=10&&k<12&&!corre) elige(k-10);
+    if(m==WM_COMMAND){ int k=LOWORD(w); if(k==30&&HIWORD(w)==CBN_SELCHANGE) eligio=1; if(k>=10&&k<12&&!corre) elige(k-10);
         if(k==20){ if(corre){ cancela=1; di("Cancelando..."); } else if(!R[1][0]) di("Elige primero la SD."); else if(!R[0][0]&&!instalado(R[1])) di("En esa SD todav\xc3\xad""a no est\xc3\xa1 el juego: elige tambi\xc3\xa9n tu ISO."); else{ corre=1; cancela=0; ingles=SendMessageW(Cb,CB_GETCURSEL,0,0)==1; EnableWindow(Cb,0); for(int i=0;i<2;i++) EnableWindow(Bs[i],0); SetWindowTextW(Bt,L"Cancelar"); CloseHandle(CreateThread(0,0,hilo,0,0,0)); } } return 0; }
     if(m==WM_APP){ corre=0; EnableWindow(Cb,1); for(int i=0;i<2;i++) EnableWindow(Bs[i],1); SetWindowTextW(Bt,L"Instalar o actualizar"); MessageBeep(w?MB_ICONWARNING:MB_OK); return 0; }
     if(m==WM_CLOSE&&corre){ di("Espera a que termine o pulsa Cancelar."); return 0; }
