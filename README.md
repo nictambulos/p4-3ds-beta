@@ -44,6 +44,8 @@ En Android puedes preparar los CVM con el selector de archivos. Para
 cambiar el idioma completo, copia los archivos del paquete a
 `3ds/Persona4Port` después de hacer una copia de seguridad.
 
+> **Inglés: cinemáticas y Wiki / English: videos and Wiki.** El ZIP inglés no trae `wiki.bin` ni `tele.bin`. Si ya los tienes en `3ds/Persona4Port`, consérvalos. / Keep your existing `wiki.bin` and `tele.bin`; the English ZIP does not include them.
+
 ## La pantalla inferior
 
 ### Izanagi en la enciclopedia
