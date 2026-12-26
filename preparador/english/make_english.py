@@ -157,7 +157,7 @@ def main():
         (stage / "p4.py").write_text(P4_LOADER)
         env = os.environ.copy()
         env.update(P4_STAGE=str(stage), P4_ZIG=str(zig), P4_BASE=str(base))
-        subprocess.run([sys.executable, str(stage / "fix.py"), str(stage / "English.3dsx")],
+        subprocess.run([sys.executable, str(stage / "fix.py"), str(stage / "English.3dsx"), "hd"],
                        cwd=stage, env=env, check=True)
         result = (stage / "English.3dsx").read_bytes()
         if result[:4] != b"3DSX":
