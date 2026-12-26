@@ -98,11 +98,12 @@ __asm__(".data\n.globl p4_datos\np4_datos:\n.incbin \"datos.z\"\n.text\n"); exte
 typedef struct{ const uint8_t*p; uint32_t b; int n; } Bi; static int bi(Bi*s,int k){ while(s->n<k){ s->b|=(uint32_t)*s->p++<<s->n; s->n+=8; } int v=s->b&((1u<<k)-1); s->b>>=k; s->n-=k; return v; }
 typedef struct{ uint16_t c[16],s[288]; } Huf; static void huf(Huf*h,const uint8_t*l,int n){ uint16_t o[16]; memset(h->c,0,32); for(int i=0;i<n;i++) h->c[l[i]]++; h->c[0]=0; o[1]=0; for(int i=1;i<15;i++) o[i+1]=o[i]+h->c[i]; for(int i=0;i<n;i++) if(l[i]) h->s[o[l[i]]++]=i; }
 static int sim(Bi*s,Huf*h){ int c=0,f=0,x=0; for(int l=1;l<16;l++){ c|=bi(s,1); int n=h->c[l]; if(c-n<f) return h->s[x+c-f]; x+=n; f=(f+n)<<1; c<<=1; } return 256; }
-static uint8_t*saca(int k,uint32_t*tam){ const uint8_t*c=p4_datos,*p=c+48; for(int i=0;i<k;i++) p+=l4(c+8*i+4); uint32_t n=*tam=l4(c+8*k),o=0; uint8_t*d=malloc(n+300); Bi s={p,0,0}; int fin; if(!d) return 0;
+static uint8_t*saca1(int k,uint32_t*tam){ const uint8_t*c=p4_datos,*p=c+56; for(int i=0;i<k;i++) p+=l4(c+8*i+4); uint32_t n=*tam=l4(c+8*k),o=0; uint8_t*d=malloc(n+300); Bi s={p,0,0}; int fin; if(!d) return 0;
     static const uint16_t LB[]={3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258},DB[]={1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577}; static const uint8_t LE[]={0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0},DE[]={0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13},OR[]={16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
     do{ fin=bi(&s,1); int t=bi(&s,2); if(!t){ s.p-=s.n/8; s.b=s.n=0; int m=s.p[0]|s.p[1]<<8; memcpy(d+o,s.p+4,m); s.p+=4+m; o+=m; continue; } uint8_t l[320]={0}; Huf A,B; if(t==1){ for(int i=0;i<288;i++) l[i]=i<144?8:i<256?9:i<280?7:8; huf(&A,l,288); memset(l,5,30); huf(&B,l,30); }
         else{ int a=bi(&s,5)+257,b=bi(&s,5)+1,e=bi(&s,4)+4; for(int i=0;i<e;i++) l[OR[i]]=bi(&s,3); huf(&A,l,19); for(int i=0;i<a+b;){ int x=sim(&s,&A); if(x<16) l[i++]=x; else{ int v=x==16?l[i-1]:0,r=x==16?3+bi(&s,2):x==17?3+bi(&s,3):11+bi(&s,7); while(r--&&i<320) l[i++]=v; } } uint8_t m[32]={0}; memcpy(m,l+a,b); huf(&A,l,a); huf(&B,m,b); }
         while(1){ int x=sim(&s,&A); if(x==256) break; if(x<256) d[o++]=x; else{ x-=257; int m=LB[x]+bi(&s,LE[x]),y=sim(&s,&B),q=DB[y]+bi(&s,DE[y]); while(m--){ d[o]=d[o-q]; o++; } } if(o>n) break; } }while(!fin&&o<n); if(o!=n){ free(d); return 0; } return d; }
+static uint8_t*saca(int k,uint32_t*n){ uint8_t*d=saca1(k,n); if(d&&k<6&&k&1){ uint32_t m; uint8_t*a=saca1(k-1,&m); if(!a){ free(d); return 0; } for(uint32_t i=0;i<m&&i<*n;i++) d[i]^=a[i]; free(a); } return d; }
 static int ingles;
 // ---- archivos de dentro de un CVM
 typedef struct{ char n[32]; I64 p,t; } Ent; static Ent*En; static int nE;
@@ -122,14 +123,10 @@ static int pon(const C*car,const C*nom,const C*bakn,int k){
     if(!(o&&m==n&&!memcmp(o,b,n))){ if(o&&!existe(z)) ok=graba(car,bakn,T("Persona4Port.tmp"),o,m); if(ok) ok=graba(car,nom,T("Persona4Port.tmp"),b,n); }
     free(o); free(b); return ok;
 }
-static int guion(const C*car){ // 1 = hay dialogos en espanol en la SD
-    C a[RUTA],o[RUTA],z[RUTA]; junta(z,RUTA,car,T("e2.bin")); if(mide(z)>0) return 1;
-#ifdef _WIN32
-    int n=GetModuleFileNameW(0,a,RUTA-1); a[n<0?0:n]=0; while(n>0&&a[n]!='\\') n--; a[n]=0;
-#else
-    int n=readlink("/proc/self/exe",a,RUTA-1); if(n<0) return 0; a[n]=0; while(n>0&&a[n]!='/') n--; a[n]=0;
-#endif
-    junta(o,RUTA,a,T("e2.bin")); uint32_t m=0; uint8_t*b=lee(o,&m); int r=b&&graba(car,T("e2.bin"),T("Persona4Port.tmp"),b,m); free(b); return r;
+static int guion(FILE*f,const C*car){ // e2.bin = trozos de DATA y BTL de la ISO + bytes traducidos
+    uint32_t n,N,o=0; uint8_t*g=saca(6,&n); if(!g) return 0; N=l4(g); uint8_t*d=malloc(N+16); uint32_t q=4; int ok=d!=0;
+    while(ok&&q+12<=n){ uint32_t m=l4(g+q),l=l4(g+q+4),p=l4(g+q+8),c=l>>28; l&=0xfffffff; q+=12; if(q+m>n||(I64)o+m+l>N||c>1){ ok=0; break; } memcpy(d+o,g+q,m); q+=m; o+=m; if(l){ if(salta(f,A[c].pos+p,SEEK_SET)||fread(d+o,1,l,f)!=l) ok=0; o+=l; } }
+    ok=ok&&o==N&&crc(0,d,N)==0x18f66396; if(ok){ C a[RUTA]; uint32_t m=0; junta(a,RUTA,car,T("e2.bin")); uint8_t*v=lee(a,&m); if(!(v&&m==N&&!memcmp(v,d,N))) ok=graba(car,T("e2.bin"),T("Persona4Port.tmp"),d,N); free(v); } free(d); free(g); return ok;
 }
 static int programa(const C*car){ return pon(car,T("abajo.bin"),T("abajo_anterior.bak"),2+ingles)&&pon(car,T("Persona4Port.3dsx"),T("Persona4Port_anterior.bak"),ingles)?1:-1; }
 // 0 = todo listo; 1 = datos listos, falta el programa; 2 = error
@@ -157,9 +154,9 @@ static int prepara(const C*iso,const C*sd){
     for(int i=0;i<4;i++){ if(!pone[i]){ di("%s ya estaba en la SD.",A[i].n); continue; } if(!copia(f,A[i].pos,A[i].tam,car,A[i].w,A[i].n)){ fclose(f); if(cancela) di("Cancelado. Puedes volver a empezar cuando quieras."); return 2; } }
     for(int i=0,k=0;i<21;i++) if(hv[i]){ C q[RUTA]; nvid(i,sf,p,car,T(".P4M")); nvid(i,sf,q,car,T(".TMP")); busca(0,sf,&vp,&vt); di("Convirtiendo cinem\xc3\xa1tica %d de %d...",++k,nv); if(!video(f,vp,vt,q,p,pasov)){ fclose(f); free(lam); di(cancela?"Cancelado. Lo que ya estaba hecho se aprovecha la pr\xc3\xb3xima vez.":"ERROR: no pude convertir %s.",sf); return 2; } }
     if(hw){ C q[RUTA]; di("Dibujando los Personas en 3D para la pantalla de abajo..."); junta(p,RUTA,car,T("wiki.bin")); junta(q,RUTA,car,T("wiki.tmp")); if(!wikibin(f,busca,0,lam,q,p,avwiki)){ fclose(f); free(lam); di(cancela?"Cancelado.":"ERROR: no pude crear la Wiki."); return 2; } }
+    if(!ingles){ di("Traduciendo los di\xc3\xa1logos al espa\xc3\xb1ol..."); if(!guion(f,car)) di("Aviso: no pude traducir los di\xc3\xa1logos (los textos de esta ISO son distintos); saldr\xc3\xa1n en ingl\xc3\xa9s."); }
     free(lam); fclose(f); if(raro) di("Aviso: alg\xc3\xban archivo no mide lo mismo que el m\xc3\xado; puede que tu ISO est\xc3\xa9 modificada.");
     int r=programa(car); avance(1000);
-    if(r==1&&!ingles&&!guion(car)) di("Aviso: los di\xc3\xa1logos saldr\xc3\xa1n en ingl\xc3\xa9s porque falta e2.bin (el guion en espa\xc3\xb1ol). Si lo tienes, ponlo junto a este programa y rep\xc3\xadtelo.");
     if(r==1){ di("LISTO: todo est\xc3\xa1 en su sitio. Expulsa la SD con seguridad y abre Persona4Port en la 3DS."); return 0; }
     di("ERROR: no pude grabar el juego en la SD.");
     return 2;
