@@ -1,4 +1,4 @@
-// Pantalla de abajo completa: HOY / MAPA / WIKI / SALTOS / AJUSTES (dibujos en abajo.bin, wiki.bin y tele.bin)
+// Pantalla de abajo completa: HOY / MAPA / WIKI / AJUSTES (dibujos en abajo.bin y wiki.bin); los saltos ya no tienen pestana
 typedef unsigned char u8; typedef signed char s8; typedef unsigned short u16; typedef short s16; typedef unsigned u32;
 extern int sprintf_(char*,const char*,...); extern int arcano(int id); extern u32 pronos(int dia,int hoy);
 extern void*abre(const char*,const char*); extern int cierra(void*); extern int salta(void*,int,int); extern u32 lee(void*,u32,u32,void*); extern u32 graba(const void*,u32,u32,void*);
@@ -345,11 +345,11 @@ U int bdibuja(void){ // 1 = pagina dibujada; 0 = faltan los archivos, que dibuje
   W->ult=p; if(!W->ef&&W->parte!=2){ if(W->parte) saca(6,142); else saca(0,320); }
   return 1;
 }
-static const s16 TX[5]={0,62,136,224,320};
+static const s16 TX[4]={0,86,202,320};
 U int btoca(int x,int y){ // toque nuevo; 1 = atendido
   int i,p; if(W->listo<=0) return 0; if(TOCANDO) return 1; p=pagina();
-  if(y<32){ for(i=0;i<3&&x>=TX[i+1];i++); 
-    int t=i==0?0:i==3?2:1; if(i==2&&W->cat<0) W->cat=W->ucat; if(i==1&&W->cat>=0){ W->ucat=W->cat; W->cat=-1; }
+  if(y<32){ for(i=0;i<2&&x>=TX[i+1];i++);
+    int t=i; W->cat=-1;   // 0 HOY o MAPA, 1 WIKI, 2 AJUSTES (sin pestana de saltos)
     TAB=t; if(pagina()!=p){ REDIB=1; bip(0); W->mant=0; } return 1; }
   if(p==HOY&&y>=166){ i=(y>=204?11:0)+(x-2)/29; if(x>=2&&i<21&&i!=W->vin){ W->vin=i; REDIB=1; bip(0); } return 1; }
   if(p==AJU){ i=(y-34)/45; if(y>=34&&i<4){ if(i<3) I(DIRA[i])=!I(DIRA[i]); else W->aj[3]=!W->aj[3]; guarda_aj(); REDIB=1; bip(1); } return 1; }
