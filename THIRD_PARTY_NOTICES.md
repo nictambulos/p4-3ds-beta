@@ -13,3 +13,5 @@
   Su licencia MIT se conserva en [lanzador/plant/LICENSE](lanzador/plant/LICENSE).
 - Las herramientas externas y las fuentes tipográficas mantienen sus respectivas
   licencias. Los pesos del modelo de traducción no se incluyen.
+- El instalador usa [pl_mpeg](https://github.com/phoboslab/pl_mpeg), de Dominic
+  Szablewski, con licencia MIT.

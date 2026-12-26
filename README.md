@@ -2,7 +2,7 @@
 
 **Port no oficial en beta, desarrollado con ayuda de IA.** Una aventura de
 Inaba adaptada a las dos pantallas de la 3DS. Explora el mapa, consulta la
-enciclopedia de Personas y recorre los saltos desde la pantalla inferior.
+enciclopedia de Personas desde la pantalla inferior.
 
 > Proyecto experimental. Guarda seguido y respalda tus partidas. No se ha
 > completado una prueba de toda la partida en una 3DS real. Las traducciones
@@ -20,31 +20,40 @@ issue con tus pruebas. Consulta [Cómo colaborar](CONTRIBUTING.md),
 
 ## Empieza aquí
 
-- [English revisión 3 · paquete](https://github.com/nictambulos/p4-3ds-beta/releases/tag/english-revision-3) · [revisión 2](https://github.com/nictambulos/p4-3ds-beta/releases/tag/english-preview-2)
-- [Preparador Windows](P4Preparar.exe) · [Linux](p4preparar) · [Android](P4SD.apk)
-- [Guía del preparador y cambio español ↔ inglés](preparador/english/README.md)
-- [3DSX español beta 18](Persona4Port.3dsx) · [Acceso directo HOME](P4.cia)
+**Un solo programa:** [Windows](P4Instalar.exe) · [Linux](p4instalar)
 
-Necesitas tu propia ISO de *Persona 4* de PS2 estadounidense (SLUS-21782),
-una 3DS preparada para homebrew y unos 4 GB libres. El preparador extrae
-DATA, BTL, BGM y ENV desde tu ISO y comprueba la copia. La ISO y los CVM no
-se distribuyen aquí. El CIA es un acceso directo y requiere el 3DSX en la SD.
+1. Elige tu ISO de *Persona 4* de PS2 estadounidense (SLUS-21782).
+2. Elige la tarjeta SD de la 3DS (unos 7 GB libres).
+3. Elige **Español** o **English** y pulsa *Preparar la SD*.
 
-## Preparar y cambiar de idioma
+En Linux: `./p4instalar juego.iso /ruta/de/la/SD es` (o `en`).
 
-1. Abre el preparador y selecciona tu ISO y la raíz de la SD o su carpeta
-   `3ds`. En Windows puedes cambiar el idioma de la interfaz.
-2. Para inglés, descarga el ZIP de Preview 2. Para español, conserva los
-   recursos de la revisión española correspondiente.
-3. Usa el gestor de idiomas de la [guía](preparador/english/README.md) para
-   instalar el paquete completo o restaurar el anterior. El gestor conserva
-   copias de los archivos reemplazados y deja intactos los CVM y las partidas.
+El instalador saca todo de **tu** ISO y lo deja en `3ds/Persona4Port`:
 
-En Android puedes preparar los CVM con el selector de archivos. Para
-cambiar el idioma completo, copia los archivos del paquete a
-`3ds/Persona4Port` después de hacer una copia de seguridad.
+- los datos del juego;
+- las 21 cinemáticas, convertidas al formato de la 3DS;
+- la Wiki con los 201 Personas girando en 3D en la pantalla de abajo;
+- el port y la pantalla de abajo en el idioma elegido.
 
-> **Inglés: cinemáticas y Wiki / English: videos and Wiki.** El ZIP inglés no trae `wiki.bin` ni `tele.bin`. Si ya los tienes en `3ds/Persona4Port`, consérvalos. / Keep your existing `wiki.bin` and `tele.bin`; the English ZIP does not include them.
+Si se corta, vuelve a abrirlo: aprovecha lo que ya estaba hecho. Para cambiar
+de idioma, repítelo con el otro. No toca tus partidas y guarda una copia
+`.bak` del programa anterior.
+
+- **Sonido y cinemáticas:** ejecuta DSP1 una vez en la consola. Sin
+  `dspfirm.cdc` la cinemática de apertura puede quedarse parada.
+- **Diálogos en español:** los menús del port, la pantalla de abajo y la Wiki
+  salen en español, pero el guion traducido (`e2.bin`) no se distribuye aquí.
+  Si lo tienes, ponlo junto al instalador y lo copia. Sin él, los diálogos
+  salen en inglés.
+- La pestaña de saltos se ha quitado.
+
+**English:** run the installer, pick your US ISO, your SD card and *English*.
+Videos, the 3D Persona wiki and the bottom screen are generated from your ISO.
+
+Otros archivos: [acceso directo HOME](P4.cia) · [Android](P4SD.apk) (solo
+prepara los datos, sin cinemáticas ni Wiki) · [versiones anteriores y
+preparador antiguo](preparador/english/README.md). El código del instalador está
+en `preparador/unificado/`. La ISO y los CVM no se distribuyen aquí.
 
 ## La pantalla inferior
 
@@ -67,7 +76,7 @@ pueden aparecer en español.
 ## Qué incluye
 
 - Pantalla ampliada, menús y retratos recolocados.
-- Mapa, estado, Wiki de Personas y saltos en la pantalla inferior.
+- Mapa, estado y Wiki de Personas en la pantalla inferior.
 - Cámara de mazmorra ajustada, movimiento con la palanca y efectos de cofres.
 - Preparación local y envío FTP/FTPS desde el [builder Python](preparador/english/README.md).
 - Código de parches en `parches/`, módulos en `modulos/`, preparadores en
@@ -78,8 +87,7 @@ pueden aparecer en español.
 Las pruebas del preparador incluyen archivos corruptos del mismo tamaño,
 paquetes inválidos y restauración. La beta puede colgarse en escenas cargadas.
 Pesca, avisos de combate y algunos efectos gráficos siguen pendientes de
-pruebas. La revisión inglesa 3 corrige etiquetas y biografías y reduce redibujados del mapa inferior. Falta validar una partida completa y medir el rendimiento en una Old 3DS real. Los vídeos requieren recursos
-convertidos que no se incluyen. No se garantiza una partida completa sin fallos.
+pruebas. La revisión inglesa 3 corrige etiquetas y biografías y reduce redibujados del mapa inferior. Falta validar una partida completa y medir el rendimiento en una Old 3DS real. Los vídeos se convierten desde tu ISO. No se garantiza una partida completa sin fallos.
 
 ## Sonido y acceso directo
 
