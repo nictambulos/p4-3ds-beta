@@ -24,7 +24,7 @@ issue con tus pruebas. Consulta [Cómo colaborar](CONTRIBUTING.md),
 
 1. Elige tu ISO de *Persona 4* de PS2 estadounidense (SLUS-21782).
 2. Elige la tarjeta SD de la 3DS (unos 7 GB libres).
-3. Elige **Español** o **English** y pulsa *Preparar la SD*.
+3. Elige **Español** o **English** y pulsa *Instalar o actualizar*.
 
 En Linux: `./p4instalar juego.iso /ruta/de/la/SD es` (o `en`).
 
@@ -36,8 +36,18 @@ El instalador saca todo de **tu** ISO y lo deja en `3ds/Persona4Port`:
 - el port y la pantalla de abajo en el idioma elegido.
 
 Si se corta, vuelve a abrirlo: aprovecha lo que ya estaba hecho. Para cambiar
-de idioma, repítelo con el otro. No toca tus partidas y guarda una copia
-`.bak` del programa anterior.
+de idioma, repítelo con el otro. Guarda una copia `.bak` del programa anterior.
+
+### Actualizar sin perder partidas
+
+¿Ya lo tienes instalado? Descarga el instalador nuevo, elige **solo la SD** y el
+idioma, y pulsa el botón: no hace falta la ISO. En Linux:
+`./p4instalar /ruta/de/la/SD es`.
+
+Antes de cambiar nada copia tus partidas y ajustes en
+`3ds/Persona4Port/partidas_copia/` y comprueba la copia; si no puede, no
+actualiza. Si la carpeta `save` está vacía y hay una copia, la devuelve. No
+borres `3ds/Persona4Port/save`: ahí están tus partidas.
 
 - **Sonido y cinemáticas:** ejecuta DSP1 una vez en la consola. Sin
   `dspfirm.cdc` la cinemática de apertura puede quedarse parada.
@@ -48,6 +58,8 @@ de idioma, repítelo con el otro. No toca tus partidas y guarda una copia
 
 **English:** run the installer, pick your US ISO, your SD card and *English*.
 Videos, the 3D Persona wiki and the bottom screen are generated from your ISO.
+To update, download the new installer and pick only the SD card: no ISO needed,
+and your saves are backed up first.
 
 Otros archivos: [acceso directo HOME](P4.cia) · [Android](P4SD.apk) (solo
 prepara los datos, sin cinemáticas ni Wiki) · [versiones anteriores y
