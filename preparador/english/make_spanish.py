@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--zig", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--hd", action="store_true", help="Enable the smoothing setting")
+    parser.add_argument("--fog-style", action="store_true", help="Enable experimental GPU fog shading")
     args = parser.parse_args()
     project, base, zig, output = (p.resolve() for p in
                                   (args.project, args.base, args.zig, args.output))
@@ -51,6 +52,8 @@ def main():
         cmd = [sys.executable, str(stage / "fix.py"), str(result), "es"]
         if args.hd:
             cmd.append("hd")
+        if args.fog_style:
+            cmd.append("estilo")
         subprocess.run(cmd, cwd=stage, env=env, check=True)
         with result.open("rb") as f:
             if f.read(4) != b"3DSX":
