@@ -817,7 +817,7 @@ b #{0x102e4c}""")
         # sombra con la silueta real (el port se saltaba la "camara de sombra" del juego)
         if 'sinsilueta' not in sys.argv:
             NM=0x1040fc
-            if 'sinniebla' not in sys.argv: NN=p.modulo('niebla','n.c',defs=('-DTRAZAR',) if 'retr' in sys.argv else ('-DKOMAS',) if 'komas' in sys.argv else (),LOGF=0x10ab70,matriz_o=0x1040fc,flecha=0x481b08); NM=NN['nmat']; p.put(0x1044d4,f"bl #{NN['retr']}") if 'sinniebla' not in sys.argv else None
+            if 'sinniebla' not in sys.argv: NN=p.modulo('niebla','n.c',defs=(('-DTRAZAR',) if 'retr' in sys.argv else ('-DKOMAS',) if 'komas' in sys.argv else ()) + (('-DNIEBLA_ESTILO',) if 'estilo' in sys.argv else ()),LOGF=0x10ab70,matriz_o=0x1040fc,flecha=0x481b08); NM=NN['nmat']; p.put(0x1044d4,f"bl #{NN['retr']}") if 'sinniebla' not in sys.argv else None
             SS=p.modulo('sombra','s.c',defs=('-DLEJOS=900.f','-DFUERZA=.45f','-DALTO=6.f','-DGRUESO=7.f')+(('-DCUENTA',) if 'cuenta' in sys.argv else ()),a_lista=0x26913c,corre=0x2b7b70,luz=0x2b3f6c,matriz_o=NM,uniforme_o=0x1015ec,disco=disco,malla=ee)
             p.put(0x104e58,f"bl #{SS['captura']}"); p.put(0x10493c,f"bl #{SS['uniforme']}"); p.put(0x104aa8,f"bl #{SS['dibuja']}")
             dib=SS['dibuja']; p.put(0x2c0810,f"b #{SS['sombra']}")
