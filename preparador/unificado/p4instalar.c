@@ -123,79 +123,129 @@ static int pon(const C*car,const C*nom,const C*bakn,int k){
     if(!(o&&m==n&&!memcmp(o,b,n))){ if(o&&!existe(z)) ok=graba(car,bakn,T("Persona4Port.tmp"),o,m); if(ok) ok=graba(car,nom,T("Persona4Port.tmp"),b,n); }
     free(o); free(b); return ok;
 }
+static FILE*FB;
 static int guion(FILE*f,const C*car){ // e2.bin = trozos de DATA y BTL de la ISO + bytes traducidos
     uint32_t n,N,o=0; uint8_t*g=saca(6,&n); if(!g) return 0; N=l4(g); uint8_t*d=malloc(N+16); uint32_t q=4; int ok=d!=0;
-    while(ok&&q+12<=n){ uint32_t m=l4(g+q),l=l4(g+q+4),p=l4(g+q+8),c=l>>28; l&=0xfffffff; q+=12; if(q+m>n||(I64)o+m+l>N||c>1){ ok=0; break; } memcpy(d+o,g+q,m); q+=m; o+=m; if(l){ if(salta(f,A[c].pos+p,SEEK_SET)||fread(d+o,1,l,f)!=l) ok=0; o+=l; } }
+    while(ok&&q+12<=n){ uint32_t m=l4(g+q),l=l4(g+q+4),p=l4(g+q+8),c=l>>28; l&=0xfffffff; q+=12; if(q+m>n||(I64)o+m+l>N||c>1){ ok=0; break; } memcpy(d+o,g+q,m); q+=m; o+=m; if(l){ FILE*h=c&&FB?FB:f; if(salta(h,A[c].pos+p,SEEK_SET)||fread(d+o,1,l,h)!=l) ok=0; o+=l; } }
     ok=ok&&o==N&&crc(0,d,N)==0x18f66396; if(ok){ C a[RUTA]; uint32_t m=0; junta(a,RUTA,car,T("e2.bin")); uint8_t*v=lee(a,&m); if(!(v&&m==N&&!memcmp(v,d,N))) ok=graba(car,T("e2.bin"),T("Persona4Port.tmp"),d,N); free(v); } free(d); free(g); return ok;
 }
 static int programa(const C*car){ return pon(car,T("abajo.bin"),T("abajo_anterior.bak"),2+ingles)&&pon(car,T("Persona4Port.3dsx"),T("Persona4Port_anterior.bak"),ingles)?1:-1; }
+// --- partidas: copia comprobada antes de tocar nada ---
+#include <time.h>
+#ifdef _WIN32
+#define ndir(p) (GetFileAttributesW(p)!=INVALID_FILE_ATTRIBUTES&&GetFileAttributesW(p)&FILE_ATTRIBUTE_DIRECTORY)
+#else
+#include <dirent.h>
+static int ndir(const C*p){ struct stat s; return !stat(p,&s)&&S_ISDIR(s.st_mode); }
+#endif
+typedef struct{ C n[256]; } Nom;
+static int lista(const C*d,Nom**r){ Nom*v=0; int n=0;
+#ifdef _WIN32
+    C q[RUTA]; WIN32_FIND_DATAW w; junta(q,RUTA,d,L"*"); HANDLE h=FindFirstFileW(q,&w); if(h==INVALID_HANDLE_VALUE){ *r=0; return ndir(d)?0:-1; }
+    do{ if(!wcscmp(w.cFileName,L".")||!wcscmp(w.cFileName,L"..")) continue; v=realloc(v,(n+1)*sizeof*v); wcsncpy(v[n].n,w.cFileName,255); v[n++].n[255]=0; }while(FindNextFileW(h,&w)); FindClose(h);
+#else
+    DIR*h=opendir(d); struct dirent*e; if(!h){ *r=0; return -1; }
+    while((e=readdir(h))){ if(!strcmp(e->d_name,".")||!strcmp(e->d_name,"..")) continue; v=realloc(v,(n+1)*sizeof*v); snprintf(v[n++].n,256,"%s",e->d_name); } closedir(h);
+#endif
+    *r=v; return n; }
+static int mismo(const C*a,const C*b){ FILE*f=abre(a,"rb"),*g=abre(b,"rb"); int ok=f&&g; static uint8_t x[65536],y[65536]; while(ok){ size_t n=fread(x,1,65536,f),m=fread(y,1,65536,g); if(n!=m||memcmp(x,y,n)||ferror(f)||ferror(g)) ok=0; if(!n) break; } if(f) fclose(f); if(g) fclose(g); return ok; }
+static int duplica(const C*a,const C*b){ FILE*f=abre(a,"rb"),*g; if(!f) return 0; g=abre(b,"wb"); if(!g){ fclose(f); return 0; } static uint8_t x[65536]; size_t n; int ok=1; while((n=fread(x,1,65536,f))) if(fwrite(x,1,n,g)!=n){ ok=0; break; } if(ferror(f)) ok=0; aldisco(g); if(fclose(g)) ok=0; fclose(f); return ok&&mismo(a,b); }
+// copia (o solo compara) a en b; devuelve cuantos archivos, -1 si algo falla o es distinto
+static int arbol(const C*a,const C*b,int compara){ if(!ndir(a)) return compara?(mismo(a,b)?1:-1):(duplica(a,b)?1:-1); if(!compara) crea(b); Nom*v; int n=lista(a,&v),t=0; if(n<0) return -1; for(int i=0;i<n&&t>=0;i++){ C p[RUTA],q[RUTA]; junta(p,RUTA,a,v[i].n); junta(q,RUTA,b,v[i].n); int k=arbol(p,q,compara); t=k<0?-1:t+k; } free(v); return t; }
+static const C*const MIO[3]={T("save"),T("ajustes.sav"),T("wiki.sav")};
+static int mios(const C*a,const C*b,int compara){ int t=0; for(int i=0;i<3;i++){ C p[RUTA],q[RUTA]; junta(p,RUTA,a,MIO[i]); if(!existe(p)) continue; junta(q,RUTA,b,MIO[i]); int k=arbol(p,q,compara); if(k<0) return -1; t+=k; } return t; }
+static int cuenta(const C*a){ C p[RUTA]; junta(p,RUTA,a,T("save")); return existe(p)?arbol(p,p,1):0; }
+static int mayor(const C*a,const C*b){ while(*a&&*a==*b) a++,b++; return *a>*b; }
+// deja en r la carpeta de la copia ("" si no hay partidas); 0 = no se pudo
+static int guarda(const C*car,C*r){ C d[RUTA],p[RUTA],u[RUTA]; r[0]=u[0]=0; junta(d,RUTA,car,T("partidas_copia")); Nom*v; int n=lista(d,&v),k=-1; for(int i=0;i<n;i++) if(v[i].n[0]>='0'&&v[i].n[0]<='9'&&(k<0||mayor(v[i].n,v[k].n))) k=i; if(k>=0) junta(u,RUTA,d,v[k].n); free(v);
+    int c=cuenta(car); if(c<0) return 0;
+    if(!c&&u[0]&&cuenta(u)>0){ di("No hay partidas en la SD, pero s\xc3\xad una copia: la devuelvo a su sitio."); if(mios(u,car,0)<0) return 0; }
+    if(!(c=mios(car,car,1))) return 1; if(c<0) return 0;
+    if(u[0]&&mios(car,u,1)==c&&mios(u,car,1)==c){ junta(r,RUTA,d,T("")); for(int i=0;(r[i]=u[i]);i++); di("Tus partidas ya tienen copia."); return 1; }
+    char t[32]; C w[32]; time_t h=time(0); strftime(t,32,"%Y%m%d-%H%M%S",localtime(&h)); int i=0; do w[i]=t[i]; while(t[i++]); C x[40]={'_'}; for(i=0;(x[i+1]=w[i]);i++);
+    crea(d); junta(p,RUTA,d,x); if(mios(car,(crea(p),p),0)!=c) return 0; junta(r,RUTA,d,w); if(mueve(p,r)) return 0; di("Partidas y ajustes copiados en 3ds/Persona4Port/partidas_copia/%s",t); return 1; }
+static void dondecar(C*car,const C*sd){ C p[RUTA]; junta(p,RUTA,sd,T("3ds")); junta(car,RUTA,p,T("Persona4Port")); }
+static int instalado(const C*sd){ C c[RUTA],p[RUTA]; dondecar(c,sd); for(int i=0;i<4;i++){ junta(p,RUTA,c,A[i].w); if(mide(p)!=A[i].bien) return 0; } return 1; }
+static int idioma(const C*sd){ C c[RUTA],p[RUTA]; dondecar(c,sd); junta(p,RUTA,c,T("idioma.txt")); FILE*f=abre(p,"rb"); char t[2]={0}; if(!f) return -1; int n=fread(t,1,2,f); fclose(f); return n!=2?-1:!memcmp(t,"en",2)?1:!memcmp(t,"es",2)?0:-1; }
+static FILE*FB; // BTL.CVM suelto cuando se actualiza sin ISO
 // 0 = todo listo; 1 = datos listos, falta el programa; 2 = error
-static int prepara(const C*iso,const C*sd){
+static int prepara1(const C*iso,const C*sd){
+    int act=!iso||!iso[0];
     uint8_t s[2048]; hecho=total=0; idtam=0; for(int i=0;i<4;i++) A[i].pos=A[i].tam=0; if(!bu) bu=malloc(TR);
-    di("Abriendo la ISO..."); FILE*f=abre(iso,"rb"); if(!f){ di("ERROR: no puedo abrir la ISO."); return 2; }
+    FILE*f=0; I64 falta=0; C car[RUTA],p[RUTA]; int raro=0;
+    if(act){ if(!instalado(sd)){ di("ERROR: en esa SD no est\xc3\xa1 el juego completo. Elige tambi\xc3\xa9n tu ISO."); return 2; }
+        di("El juego ya est\xc3\xa1 en la SD: actualizando sin ISO..."); dondecar(car,sd); for(int i=0;i<4;i++){ junta(p,RUTA,car,A[i].w); A[i].tam=mide(p); FILE*g=abre(p,"rb"); if(!g||fread(s,1,4,g)!=4||memcmp(s,"CVMH",4)){ di("ERROR: %s est\xc3\xa1 da\xc3\xb1""ado en la SD. Elige tambi\xc3\xa9n tu ISO.",A[i].n); if(g) fclose(g); if(f) fclose(f); return 2; } if(!i) f=g; else if(i==1) FB=g; else fclose(g); }
+    }else{
+    di("Abriendo la ISO..."); f=abre(iso,"rb"); if(!f){ di("ERROR: no puedo abrir la ISO."); return 2; }
     if(salta(f,16*2048,SEEK_SET)||fread(s,1,2048,f)!=2048||memcmp(s+1,"CD001",5)){ di("ERROR: ese archivo no es una ISO v\xc3\xa1lida. Si es .bin, .cso, .chd, .zip o .7z, convi\xc3\xa9rtelo o descompr\xc3\xadmelo a .iso primero."); fclose(f); return 2; }
     carpeta(f,l4(s+158),l4(s+166),0);
     char id[2049]={0}; if(idtam&&idtam<=2048&&!salta(f,idpos,SEEK_SET)&&fread(id,1,idtam,f)!=idtam) id[0]=0;
     if(!strstr(id,"SLUS_217.82")){ di("ERROR: esta ISO no es Persona 4 de PS2 americano (SLUS-21782). Con otra versi\xc3\xb3n el port no funciona."); fclose(f); return 2; }
-    salta(f,0,SEEK_END); I64 fin=donde(f),falta=0; C car[RUTA],p[RUTA]; int raro=0;
+    salta(f,0,SEEK_END); I64 fin=donde(f);
     for(int i=0;i<4;i++){
         if(!A[i].tam){ di("ERROR: en la ISO falta %s.",A[i].n); fclose(f); return 2; }
         if(A[i].pos+A[i].tam>fin){ di("ERROR: la ISO est\xc3\xa1 cortada: %s no est\xc3\xa1 entero.",A[i].n); fclose(f); return 2; }
         if(salta(f,A[i].pos,SEEK_SET)||fread(s,1,16,f)!=16||memcmp(s,"CVMH",4)){ di("ERROR: %s est\xc3\xa1 da\xc3\xb1""ado en la ISO.",A[i].n); fclose(f); return 2; }
         if(A[i].tam!=A[i].bien) raro=1;
     }
+    }
     if(!existe(sd)){ di("ERROR: no encuentro la carpeta de la SD."); fclose(f); return 2; }
     junta(p,RUTA,sd,T("3ds")); crea(p); junta(car,RUTA,p,T("Persona4Port")); crea(car); if(!existe(car)){ di("ERROR: no puedo crear 3ds/Persona4Port en la SD."); fclose(f); return 2; }
     int pone[4]; for(int i=0;i<4;i++){ junta(p,RUTA,car,A[i].w); I64 t=mide(p); pone[i]=t!=A[i].tam; if(pone[i]){ falta+=A[i].tam; total+=2*A[i].tam; } }
-    nE=0; cvm(f,A[0].pos); cvm(f,A[1].pos); C mv[RUTA]; junta(mv,RUTA,car,T("movies")); crea(mv); int hv[21],nv=0,hw; char sf[32]; I64 vp,vt; uint32_t ln; uint8_t*lam=saca(4+ingles,&ln); if(!lam){ di("ERROR: falta memoria."); fclose(f); return 2; }
+    nE=0; cvm(f,A[0].pos); cvm(FB?FB:f,A[1].pos); C mv[RUTA]; junta(mv,RUTA,car,T("movies")); crea(mv); int hv[21],nv=0,hw; char sf[32]; I64 vp,vt; uint32_t ln; uint8_t*lam=saca(4+ingles,&ln); if(!lam){ di("ERROR: falta memoria."); fclose(f); return 2; }
     for(int i=0;i<21;i++){ nvid(i,sf,p,car,T(".P4M")); hv[i]=!videobien(p); if(hv[i]){ if(!busca(0,sf,&vp,&vt)){ di("ERROR: en la ISO falta la cinem\xc3\xa1tica %s.",sf); fclose(f); free(lam); return 2; } nv++; falta+=vt*31/10; total+=vt*4; } }
     junta(p,RUTA,car,T("wiki.bin")); hw=!wikibien(p,lam); if(hw){ falta+=122<<20; total+=WIKIP; }
     I64 l=libre(car); if(l>=0&&l<falta+(16<<20)){ di("ERROR: no hay sitio en la SD: hacen falta %d MB libres y quedan %d MB.",(int)(falta>>20)+16,(int)(l>>20)); fclose(f); free(lam); return 2; }
     for(int i=0;i<4;i++){ if(!pone[i]){ di("%s ya estaba en la SD.",A[i].n); continue; } if(!copia(f,A[i].pos,A[i].tam,car,A[i].w,A[i].n)){ fclose(f); if(cancela) di("Cancelado. Puedes volver a empezar cuando quieras."); return 2; } }
     for(int i=0,k=0;i<21;i++) if(hv[i]){ C q[RUTA]; nvid(i,sf,p,car,T(".P4M")); nvid(i,sf,q,car,T(".TMP")); busca(0,sf,&vp,&vt); di("Convirtiendo cinem\xc3\xa1tica %d de %d...",++k,nv); if(!video(f,vp,vt,q,p,pasov)){ fclose(f); free(lam); di(cancela?"Cancelado. Lo que ya estaba hecho se aprovecha la pr\xc3\xb3xima vez.":"ERROR: no pude convertir %s.",sf); return 2; } }
-    if(hw){ C q[RUTA]; di("Dibujando los Personas en 3D para la pantalla de abajo..."); junta(p,RUTA,car,T("wiki.bin")); junta(q,RUTA,car,T("wiki.tmp")); if(!wikibin(f,busca,0,lam,q,p,avwiki)){ fclose(f); free(lam); di(cancela?"Cancelado.":"ERROR: no pude crear la Wiki."); return 2; } }
+    if(hw){ C q[RUTA]; di("Dibujando los Personas en 3D para la pantalla de abajo..."); junta(p,RUTA,car,T("wiki.bin")); junta(q,RUTA,car,T("wiki.tmp")); if(!wikibin(FB?FB:f,busca,0,lam,q,p,avwiki)){ fclose(f); free(lam); di(cancela?"Cancelado.":"ERROR: no pude crear la Wiki."); return 2; } }
     if(!ingles){ di("Traduciendo los di\xc3\xa1logos al espa\xc3\xb1ol..."); if(!guion(f,car)) di("Aviso: no pude traducir los di\xc3\xa1logos (los textos de esta ISO son distintos); saldr\xc3\xa1n en ingl\xc3\xa9s."); }
     free(lam); fclose(f); if(raro) di("Aviso: alg\xc3\xban archivo no mide lo mismo que el m\xc3\xado; puede que tu ISO est\xc3\xa9 modificada.");
     int r=programa(car); avance(1000);
-    if(r==1){ di("LISTO: todo est\xc3\xa1 en su sitio. Expulsa la SD con seguridad y abre Persona4Port en la 3DS."); return 0; }
-    di("ERROR: no pude grabar el juego en la SD.");
-    return 2;
+    if(r==1){ graba(car,T("idioma.txt"),T("Persona4Port.tmp"),(const uint8_t*)(ingles?"en":"es"),2); return 0; }
+    di("ERROR: no pude grabar el juego en la SD."); return 2;
 }
+static int prepara(const C*iso,const C*sd){ C car[RUTA],r[RUTA]; r[0]=0; dondecar(car,sd); int ya=existe(car);
+    if(ya){ di("Guardando una copia de tus partidas..."); if(!guarda(car,r)){ di("ERROR: no pude copiar tus partidas, as\xc3\xad que no he cambiado el juego. Mira si queda sitio en la SD."); return 2; } }
+    int e=prepara1(iso,sd); if(FB){ fclose(FB); FB=0; }
+    if(r[0]&&mios(r,car,1)<0&&(mios(r,car,0)<0)){ di("ERROR: revisa tus partidas; la copia buena est\xc3\xa1 en 3ds/Persona4Port/partidas_copia."); return 2; }
+    if(!e) di(ya?"LISTO: juego actualizado y partidas intactas. Expulsa la SD con seguridad y abre Persona4Port en la 3DS.":"LISTO: todo est\xc3\xa1 en su sitio. Expulsa la SD con seguridad y abre Persona4Port en la 3DS."); return e; }
 #ifndef _WIN32
 static void avance(int m){ static int u=-1; if(m/10!=u){ u=m/10; printf("\r%3d%%",u); fflush(stdout); } }
 static void di(const char*f,...){ va_list v; va_start(v,f); printf("\r"); vprintf(f,v); printf("\n"); va_end(v); fflush(stdout); }
-int main(int n,char**a){ if(n<4||(strcmp(a[3],"es")&&strcmp(a[3],"en"))){ printf("Uso: %s ISO CARPETA_DE_LA_SD es|en\n",a[0]); return 2; } ingles=!strcmp(a[3],"en"); return prepara(a[1],a[2]); }
+int main(int n,char**a){ const char*l=n>2?a[n-1]:""; int k=!strcmp(l,"en")?1:!strcmp(l,"es")?0:-1,m=n-1-(k>=0); if(m==1&&k<0) k=idioma(a[1]); if(m<1||m>2||k<0){ printf("Instalar:   %s ISO CARPETA_DE_LA_SD es|en\nActualizar: %s CARPETA_DE_LA_SD es|en\n",a[0],a[0]); return 2; } ingles=k; return prepara(m==2?a[1]:0,a[m]); }
 #else
 static HWND V,E[3],Bt,Pr,Tx,Bs[3]; static C R[3][RUTA]; static int consola,corre;
 static void avance(int m){ static int u=-1; if(m==u) return; u=m; if(!consola) PostMessageW(Pr,PBM_SETPOS,m,0); }
 static void di(const char*f,...){ char b[700]; C w[700]; va_list v; va_start(v,f); vsnprintf(b,700,f,v); va_end(v);
     if(consola){ puts(b); fflush(stdout); return; } MultiByteToWideChar(CP_UTF8,0,b,-1,w,700); SendMessageW(Tx,WM_SETTEXT,0,(LPARAM)w); }
 static DWORD WINAPI hilo(void*x){ SetThreadExecutionState(ES_CONTINUOUS|ES_SYSTEM_REQUIRED); int r=prepara(R[0],R[1]); SetThreadExecutionState(ES_CONTINUOUS); PostMessageW(V,WM_APP,r,0); return 0; }
+static HWND Cb;
 static void elige(int k){
     if(k==1){ BROWSEINFOW b={0}; b.hwndOwner=V; b.lpszTitle=L"Elige la tarjeta SD de la 3DS (la unidad, no una carpeta de dentro)"; b.ulFlags=BIF_RETURNONLYFSDIRS|BIF_NEWDIALOGSTYLE; PIDLIST_ABSOLUTE i=SHBrowseForFolderW(&b); if(i){ SHGetPathFromIDListW(i,R[1]); CoTaskMemFree(i); size_t n=wcslen(R[1]); if(n&&R[1][n-1]==L'\\') R[1][n-1]=0; } }
     else{ OPENFILENAMEW o={0}; C t[RUTA]=L""; o.lStructSize=sizeof o; o.hwndOwner=V; o.lpstrFile=t; o.nMaxFile=RUTA; o.lpstrFilter=k?L"Persona4Port.3dsx\0*.3dsx\0":L"ISO de PS2\0*.iso\0Todos\0*.*\0"; o.Flags=OFN_FILEMUSTEXIST|OFN_HIDEREADONLY|OFN_NOCHANGEDIR; if(GetOpenFileNameW(&o)) wcscpy(R[k],t); }
     SetWindowTextW(E[k],R[k]);
+    if(k==1&&R[1][0]&&instalado(R[1])){ int i=idioma(R[1]); if(i>=0) SendMessageW(Cb,CB_SETCURSEL,i,0); di("El juego ya est\xc3\xa1 en esta SD: se actualiza sin ISO y con tus partidas a salvo. Comprueba el idioma y pulsa el bot\xc3\xb3n."); }
 }
-static HWND Cb;
 static LRESULT CALLBACK pv(HWND h,UINT m,WPARAM w,LPARAM l){
     if(m==WM_COMMAND){ int k=LOWORD(w); if(k>=10&&k<12&&!corre) elige(k-10);
-        if(k==20){ if(corre){ cancela=1; di("Cancelando..."); } else if(!R[0][0]||!R[1][0]) di("Elige primero la ISO y la SD."); else{ corre=1; cancela=0; ingles=SendMessageW(Cb,CB_GETCURSEL,0,0)==1; EnableWindow(Cb,0); for(int i=0;i<2;i++) EnableWindow(Bs[i],0); SetWindowTextW(Bt,L"Cancelar"); CloseHandle(CreateThread(0,0,hilo,0,0,0)); } } return 0; }
-    if(m==WM_APP){ corre=0; EnableWindow(Cb,1); for(int i=0;i<2;i++) EnableWindow(Bs[i],1); SetWindowTextW(Bt,L"Preparar la SD"); MessageBeep(w?MB_ICONWARNING:MB_OK); return 0; }
+        if(k==20){ if(corre){ cancela=1; di("Cancelando..."); } else if(!R[1][0]) di("Elige primero la SD."); else if(!R[0][0]&&!instalado(R[1])) di("En esa SD todav\xc3\xad""a no est\xc3\xa1 el juego: elige tambi\xc3\xa9n tu ISO."); else{ corre=1; cancela=0; ingles=SendMessageW(Cb,CB_GETCURSEL,0,0)==1; EnableWindow(Cb,0); for(int i=0;i<2;i++) EnableWindow(Bs[i],0); SetWindowTextW(Bt,L"Cancelar"); CloseHandle(CreateThread(0,0,hilo,0,0,0)); } } return 0; }
+    if(m==WM_APP){ corre=0; EnableWindow(Cb,1); for(int i=0;i<2;i++) EnableWindow(Bs[i],1); SetWindowTextW(Bt,L"Instalar o actualizar"); MessageBeep(w?MB_ICONWARNING:MB_OK); return 0; }
     if(m==WM_CLOSE&&corre){ di("Espera a que termine o pulsa Cancelar."); return 0; }
     if(m==WM_DESTROY){ PostQuitMessage(0); return 0; } return DefWindowProcW(h,m,w,l);
 }
 static HWND mk(const C*c,const C*t,DWORD s,int x,int y,int a,int b,int id){ HWND h=CreateWindowExW(0,c,t,WS_CHILD|WS_VISIBLE|s,x,y,a,b,V,(HMENU)(INT_PTR)id,GetModuleHandleW(0),0); SendMessageW(h,WM_SETFONT,(WPARAM)GetStockObject(DEFAULT_GUI_FONT),0); return h; }
 int WINAPI wWinMain(HINSTANCE hi,HINSTANCE q,PWSTR cl,int mo){
-    int n; C**a=CommandLineToArgvW(GetCommandLineW(),&n); if(n>=4){ consola=1; ingles=!wcscmp(a[3],L"en"); return prepara(a[1],a[2]); }
+    int n; C**a=CommandLineToArgvW(GetCommandLineW(),&n); if(n>=3){ consola=1; ingles=!wcscmp(a[n-1],L"en"); if(!ingles&&wcscmp(a[n-1],L"es")){ di("Falta el idioma al final: es o en"); return 2; } return prepara(n>3?a[1]:0,a[n-2]); }
     CoInitialize(0); INITCOMMONCONTROLSEX ic={sizeof ic,ICC_PROGRESS_CLASS}; InitCommonControlsEx(&ic);
     WNDCLASSW w={0}; w.lpfnWndProc=pv; w.hInstance=hi; w.lpszClassName=L"P4P"; w.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1); w.hCursor=LoadCursorW(0,(LPCWSTR)IDC_ARROW); RegisterClassW(&w);
     RECT r={0,0,560,330}; AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),0); V=CreateWindowExW(0,L"P4P",L"Persona 4 para 3DS (beta): preparar la SD",WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,0,0,hi,0);
-    const C*L[2]={L"1. Tu ISO de Persona 4 de PS2, versi\x00f3n americana (SLUS-21782)",L"2. La tarjeta SD de la 3DS"};
+    const C*L[2]={L"1. Tu ISO de Persona 4 de PS2, versi\x00f3n americana (para actualizar no hace falta)",L"2. La tarjeta SD de la 3DS"};
     for(int i=0;i<2;i++){ mk(L"STATIC",L[i],0,16,14+54*i,528,18,0); E[i]=mk(L"EDIT",L"",WS_BORDER|ES_READONLY|ES_AUTOHSCROLL,16,33+54*i,430,23,0); Bs[i]=mk(L"BUTTON",L"Elegir...",WS_TABSTOP,454,32+54*i,90,25,10+i); }
     mk(L"STATIC",L"3. Idioma / Language",0,16,122,528,18,0); Cb=mk(L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_TABSTOP,16,141,200,100,30);
     SendMessageW(Cb,CB_ADDSTRING,0,(LPARAM)L"Espa\x00f1ol"); SendMessageW(Cb,CB_ADDSTRING,0,(LPARAM)L"English"); SendMessageW(Cb,CB_SETCURSEL,0,0);
-    Bt=mk(L"BUTTON",L"Preparar la SD",WS_TABSTOP|BS_DEFPUSHBUTTON,16,184,528,34,20); Pr=mk(PROGRESS_CLASSW,L"",0,16,228,528,18,0); SendMessageW(Pr,PBM_SETRANGE32,0,1000);
-    Tx=mk(L"STATIC",L"Port no oficial hecho con IA (Claude). Este programa no lleva el juego: solo ordena los archivos de tu propia copia. Tus partidas no se tocan.",0,16,256,528,64,0);
+    Bt=mk(L"BUTTON",L"Instalar o actualizar",WS_TABSTOP|BS_DEFPUSHBUTTON,16,184,528,34,20); Pr=mk(PROGRESS_CLASSW,L"",0,16,228,528,18,0); SendMessageW(Pr,PBM_SETRANGE32,0,1000);
+    Tx=mk(L"STATIC",L"Port no oficial hecho con IA (Claude). Este programa no lleva el juego: solo ordena los archivos de tu propia copia. Antes de cambiar nada guarda una copia de tus partidas.",0,16,256,528,64,0);
     ShowWindow(V,mo); MSG m; while(GetMessageW(&m,0,0,0)>0) if(!IsDialogMessageW(V,&m)){ TranslateMessage(&m); DispatchMessageW(&m); } return 0;
 }
 #endif
