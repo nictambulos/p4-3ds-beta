@@ -23,7 +23,18 @@ Para la versión española, consulta el script `preparador/english/make_spanish.
 python3 preparador/english/make_spanish.py --project . --base /ruta/BASE.3dsx --zig /ruta/zig --output /ruta/Espanol.3dsx
 ```
 
-La opción `--hd` habilita el ajuste de suavizado. Los scripts generan el
+La opción `--hd` habilita el ajuste de suavizado. Para probar la iluminación
+atmosférica experimental, añade `--fog-style` al comando de la versión española.
+Esta opción modifica la curva de niebla de la GPU PICA200. Conserva los colores
+de niebla de la escena y no añade una pasada de pantalla completa. Está
+desactivada por defecto y requiere comprobar el resultado en hardware real.
+
+```sh
+python3 preparador/english/make_spanish.py --project . --base /ruta/BASE.3dsx --zig /ruta/zig --output /ruta/Espanol-niebla.3dsx --fog-style
+```
+
+El efecto usa la unidad de niebla de la GPU. No incluye shaders de pantalla
+completa ni sombras dinámicas nuevas. Los scripts generan el
 ejecutable, no los recursos del juego ni los archivos auxiliares de pantalla.
 Consulta [la guía del preparador](preparador/english/README.md) para los paquetes
 de idioma. Usa tu propia copia del juego para las pruebas. Las pruebas en un
