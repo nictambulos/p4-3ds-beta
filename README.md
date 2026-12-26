@@ -41,10 +41,9 @@ de idioma, repítelo con el otro. No toca tus partidas y guarda una copia
 
 - **Sonido y cinemáticas:** ejecuta DSP1 una vez en la consola. Sin
   `dspfirm.cdc` la cinemática de apertura puede quedarse parada.
-- **Diálogos en español:** los menús del port, la pantalla de abajo y la Wiki
-  salen en español, pero el guion traducido (`e2.bin`) no se distribuye aquí.
-  Si lo tienes, ponlo junto al instalador y lo copia. Sin él, los diálogos
-  salen en inglés.
+- **Diálogos en español:** si eliges *Español*, el instalador también traduce
+  los diálogos sobre los textos de tu ISO. Traducción hecha con IA: puede tener
+  errores.
 - La pestaña de saltos se ha quitado.
 
 **English:** run the installer, pick your US ISO, your SD card and *English*.
