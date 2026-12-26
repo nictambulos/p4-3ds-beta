@@ -35,6 +35,10 @@ __attribute__((section(".s.0"),used)) void nmat(const float*w,u32*l){
                 f=b/a; k=1.f/(f-ini); p=0;
                 for(i=0;i<=128;i++){
                     float w_=b/((float)i*(1.f/128)+a),v=(f-w_)*k; int s,g; if(v<0)v=0; if(v>1.f)v=1.f;
+#ifdef NIEBLA_ESTILO
+                    // Curva suave del LUT de niebla de PICA200, sin pasada adicional.
+                    v=0.65f*v+0.35f*(v*v*(3.f-2.f*v));
+#endif
                     if(i){ s=(int)(p*2047.f); g=(int)(v*2047.f)-s; N->lut[i-1]=(u32)s<<13|((u32)g&0x1fff); }
                     p=v;
                 }
