@@ -10,6 +10,14 @@ enciclopedia de Personas y recorre los saltos desde la pantalla inferior.
 
 ![Logo del proyecto](docs/logo.png)
 
+**Código abierto · MIT para el código original.** ¡Nos encantará que clones el
+repo y sigas avanzando el port! Haz un fork, comparte tus mejoras o abre un
+issue con tus pruebas. Consulta [Cómo colaborar](CONTRIBUTING.md),
+[Compilación](BUILDING.md) y [Avisos de terceros](THIRD_PARTY_NOTICES.md).
+
+[![Licencia MIT](https://img.shields.io/badge/c%C3%B3digo%20original-MIT-blue.svg)](LICENSE)
+
+
 ## Empieza aquí
 
 - [English revisión 3 · paquete](https://github.com/nictambulos/p4-3ds-beta/releases/tag/english-revision-3) · [revisión 2](https://github.com/nictambulos/p4-3ds-beta/releases/tag/english-preview-2)
