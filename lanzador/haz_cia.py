@@ -1,9 +1,9 @@
 # haz_cia.py SALIDA.cia [cartel.png] : lanzador para el menu HOME. Parte de la plantilla MIT de RetroArchForwarder3DS y abre
-# sdmc:/3ds/Persona4Port/Persona4Port.3dsx
+# sdmc:/P4Port/Persona4Port.3dsx
 import sys,struct,hashlib,os
 from PIL import Image,ImageDraw,ImageFont
 from cia import lz11
-AQ=os.path.dirname(os.path.abspath(__file__)); TID=0x000400000F4B3D00; RUTA='sdmc:/3ds/Persona4Port/Persona4Port.3dsx'
+AQ=os.path.dirname(os.path.abspath(__file__)); TID=0x000400000F4B3D00; RUTA='sdmc:/P4Port/Persona4Port.3dsx'
 AM,NE=(255,214,0,255),(24,22,26,255)
 F=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
 def logo(w,h,chico=False):   # dibujo propio, no el de Atlus
