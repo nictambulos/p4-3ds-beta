@@ -10,8 +10,6 @@ enciclopedia de Personas desde la pantalla inferior.
 
 ![Logo del proyecto](docs/logo.png)
 
-![Imagen del icono y banner del acceso HOME de Persona 4](docs/persona4-home-banner.png)
-
 **Código abierto · MIT para el código original.** ¡Nos encantará que clones el
 repo y sigas avanzando el port! Haz un fork, comparte tus mejoras o abre un
 issue con tus pruebas. Consulta [Cómo colaborar](CONTRIBUTING.md),
@@ -30,16 +28,12 @@ issue con tus pruebas. Consulta [Cómo colaborar](CONTRIBUTING.md),
 
 En Linux: `./p4instalar juego.iso /ruta/de/la/SD es` (o `en`).
 
-El instalador saca todo de **tu** ISO. Los datos del juego (CVM, cinemáticas y
-Wiki) se guardan en `3ds/Persona4Port`, y el programa del port en
-`3ds/Persona4Port/Persona4Port.3dsx`, fuera de `3ds/`, que es donde lo abre el acceso
-directo HOME:
+El instalador saca todo de **tu** ISO y lo deja en `3ds/Persona4Port`:
 
 - los datos del juego;
 - las 21 cinemáticas, convertidas al formato de la 3DS;
 - la Wiki con los 201 Personas girando en 3D en la pantalla de abajo;
-- la pantalla de abajo en el idioma elegido y el port en
-  `3ds/Persona4Port/Persona4Port.3dsx`.
+- el port y la pantalla de abajo en el idioma elegido.
 
 Si se corta, vuelve a abrirlo: aprovecha lo que ya estaba hecho. Para cambiar
 de idioma, repítelo con el otro. Guarda una copia `.bak` del programa anterior.
@@ -49,13 +43,6 @@ de idioma, repítelo con el otro. Guarda una copia `.bak` del programa anterior.
 ¿Ya lo tienes instalado? Descarga el instalador nuevo, elige **solo la SD** y el
 idioma, y pulsa el botón: no hace falta la ISO. En Linux:
 `./p4instalar /ruta/de/la/SD es`.
-
-Al actualizar desde una versión anterior, el instalador deja el programa en
-`3ds/Persona4Port/Persona4Port.3dsx` y retira la copia antigua de
-`3ds/Persona4Port/Persona4Port.3dsx`. Si ya instalaste la CIA nueva, pasa
-primero este instalador actualizado antes de abrir el acceso HOME: con solo la
-SD si tu instalación ya tenía las cinemáticas y la Wiki, o con tu ISO si vienes
-del preparador antiguo.
 
 Antes de cambiar nada copia tus partidas y ajustes en
 `3ds/Persona4Port/partidas_copia/` y comprueba la copia; si no puede, no
@@ -72,18 +59,12 @@ borres `3ds/Persona4Port/save`: ahí están tus partidas.
 **English:** run the installer, pick your US ISO, your SD card and *English*.
 Videos, the 3D Persona wiki and the bottom screen are generated from your ISO.
 To update, download the new installer and pick only the SD card: no ISO needed,
-and your saves are backed up first. If you used an older installer, run this
-updated installer once before opening the new HOME shortcut (SD only if your
-install already had videos and the Wiki; otherwise select your ISO too); it
-puts the program at `3ds/Persona4Port/Persona4Port.3dsx`.
+and your saves are backed up first.
 
 Otros archivos: [acceso directo HOME](P4.cia) · [Android](P4SD.apk) (solo
 prepara los datos, sin cinemáticas ni Wiki) · [versiones anteriores y
-preparador antiguo](preparador/english/README.md). El acceso HOME abre
-`3ds/Persona4Port/Persona4Port.3dsx` (fuera de `3ds/`, así no aparece en Homebrew
-Launcher); instala la CIA actualizada desde FBI para cambiar el icono. El código
-del instalador está en `preparador/unificado/`. La ISO y los CVM no se
-distribuyen aquí.
+preparador antiguo](preparador/english/README.md). El código del instalador está
+en `preparador/unificado/`. La ISO y los CVM no se distribuyen aquí.
 
 ## La pantalla inferior
 

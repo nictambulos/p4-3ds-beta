@@ -1,9 +1,9 @@
 # haz_cia.py SALIDA.cia [cartel.png] : lanzador para el menu HOME. Parte de la plantilla MIT de RetroArchForwarder3DS y abre
-# sdmc:/P4Port/Persona4Port.3dsx
+# sdmc:/3ds/Persona4Port/Persona4Port.3dsx (hace falta Luma3DS y el Homebrew Launcher instalado)
 import sys,struct,hashlib,os
 from PIL import Image,ImageDraw,ImageFont
 from cia import lz11
-AQ=os.path.dirname(os.path.abspath(__file__)); TID=0x000400000F4B3D00; RUTA='sdmc:/P4Port/Persona4Port.3dsx'
+AQ=os.path.dirname(os.path.abspath(__file__)); TID=0x000400000F4B3D00; RUTA='sdmc:/3ds/Persona4Port/Persona4Port.3dsx'
 AM,NE=(255,214,0,255),(24,22,26,255)
 F=lambda s:ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',s)
 def logo(w,h,chico=False):   # dibujo propio, no el de Atlus
@@ -41,14 +41,11 @@ def main():
     _,o,n=sec['.code']
     for m,v in((b'FWD0CRE!',RUTA),(b'FWD0ROM!','')):
         k=D.index(m,o,o+n)+8; D[k:k+256]=v.encode().ljust(256,b'\0')
-    _,o,n=sec['icon']; icon_o=o; assert D[o:o+4]==b'SMDH'
+    _,o,n=sec['icon']; assert D[o:o+4]==b'SMDH'
     for l in range(16):
         for a,c,t in((0,0x40,'Persona 4 (beta)'),(0x80,0x80,'Port no oficial de PS2 a 3DS'),(0x180,0x40,'Hecho con IA (Claude)')): D[o+8+l*0x200+a:o+8+l*0x200+a+2*c]=t.encode('utf-16le').ljust(2*c,b'\0')
-    i,o,n=sec['banner']; b=bytes(D[o:o+n]); c0,w0=u(b,8),u(b,0x84); cg=lz11(b[c0:])
-    im=Image.open(sys.argv[2]).convert('RGBA').resize((256,128),Image.LANCZOS) if len(sys.argv)>2 else logo(256,128)
-    side=min(im.width,im.height); left=(im.width-side)//2
-    g=im.crop((left,0,left+side,side)).resize((48,48),Image.LANCZOS).convert('RGB')
-    D[icon_o+0x2040:icon_o+0x2040+0x480]=losas(g.resize((24,24),Image.LANCZOS),r565); D[icon_o+0x24c0:icon_o+0x24c0+0x1200]=losas(g,r565)
+    g=logo(48,48,True).convert('RGB'); D[o+0x2040:o+0x2040+0x480]=losas(g.resize((24,24),Image.LANCZOS),r565); D[o+0x24c0:o+0x24c0+0x1200]=losas(g,r565)
+    i,o,n=sec['banner']; b=bytes(D[o:o+n]); c0,w0=u(b,8),u(b,0x84); cg=lz11(b[c0:]); im=Image.open(sys.argv[2]).convert('RGBA').resize((256,128),Image.LANCZOS) if len(sys.argv)>2 else logo(256,128)
     cg=cg[:-0x10000]+losas(im,r4); q=lit(cg); B=bytearray(b[:c0]+q); B+=b'\0'*(-len(B)%32); struct.pack_into('<I',B,0x84,len(B)); B+=b[w0:w0+u(b,w0+12)]; assert len(B)<=n
     D[o:o+n]=B.ljust(n,b'\0'); struct.pack_into('<I',D,X+16*i+12,len(B))
     for a in(N+0x108,N+0x118,EH+0x200,EH+0x600): struct.pack_into('<Q',D,a,TID)
