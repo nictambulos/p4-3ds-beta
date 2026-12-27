@@ -45,6 +45,7 @@ static I64 libre(const C*p){ struct statvfs v; return statvfs(p,&v)?-1:(I64)v.f_
 static void aldisco(FILE*f){ fflush(f); fsync(fileno(f)); }
 #endif
 #define RUTA 1024
+#include "p4_home_cia.h"
 #define TR (1<<20)
 static volatile int cancela; static void avance(int milesimas); static void di(const char*f,...);
 
@@ -129,7 +130,7 @@ static int guion(FILE*f,const C*car){ // e2.bin = trozos de DATA y BTL de la ISO
     while(ok&&q+12<=n){ uint32_t m=l4(g+q),l=l4(g+q+4),p=l4(g+q+8),c=l>>28; l&=0xfffffff; q+=12; if(q+m>n||(I64)o+m+l>N||c>1){ ok=0; break; } memcpy(d+o,g+q,m); q+=m; o+=m; if(l){ FILE*h=c&&FB?FB:f; if(salta(h,A[c].pos+p,SEEK_SET)||fread(d+o,1,l,h)!=l) ok=0; o+=l; } }
     ok=ok&&o==N&&crc(0,d,N)==0x18f66396; if(ok){ C a[RUTA]; uint32_t m=0; junta(a,RUTA,car,T("e2.bin")); uint8_t*v=lee(a,&m); if(!(v&&m==N&&!memcmp(v,d,N))) ok=graba(car,T("e2.bin"),T("Persona4Port.tmp"),d,N); free(v); } free(d); free(g); return ok;
 }
-static int programa(const C*car,const C*casa){ if(!pon(car,T("abajo.bin"),T("abajo_anterior.bak"),2+ingles)||!pon(casa,T("Persona4Port.3dsx"),T("Persona4Port_anterior.bak"),ingles)) return -1; C viejo[RUTA]; junta(viejo,RUTA,car,T("Persona4Port.3dsx")); if(existe(viejo)) borra(viejo); return 1; }
+static int programa(const C*car,const C*casa,const C*sd){ if(!pon(car,T("abajo.bin"),T("abajo_anterior.bak"),2+ingles)||!pon(casa,T("Persona4Port.3dsx"),T("Persona4Port_anterior.bak"),ingles)) return -1; C viejo[RUTA],cias[RUTA],cia[RUTA]; junta(viejo,RUTA,car,T("Persona4Port.3dsx")); if(existe(viejo)) borra(viejo); junta(cias,RUTA,sd,T("cias")); crea(cias); if(!existe(cias)) return -1; junta(cia,RUTA,cias,T("Persona4-Home.cia")); if(!graba(cias,T("Persona4-Home.cia"),T("Persona4-Home.tmp"),p4_home_cia,p4_home_cia_size)) return -1; return 1; }
 // --- partidas: copia comprobada antes de tocar nada ---
 #include <time.h>
 #ifdef _WIN32
@@ -202,7 +203,7 @@ static int prepara1(const C*iso,const C*sd){
     if(hw){ C q[RUTA]; di("Dibujando los Personas en 3D para la pantalla de abajo..."); junta(p,RUTA,car,T("wiki.bin")); junta(q,RUTA,car,T("wiki.tmp")); if(!wikibin(FB?FB:f,busca,0,lam,q,p,avwiki)){ fclose(f); free(lam); di(cancela?"Cancelado.":"ERROR: no pude crear la Wiki."); return 2; } }
     if(!ingles){ di("Traduciendo los di\xc3\xa1logos al espa\xc3\xb1ol..."); if(!guion(f,car)) di("Aviso: no pude traducir los di\xc3\xa1logos (los textos de esta ISO son distintos); saldr\xc3\xa1n en ingl\xc3\xa9s."); }
     free(lam); fclose(f); if(raro) di("Aviso: alg\xc3\xban archivo no mide lo mismo que el m\xc3\xado; puede que tu ISO est\xc3\xa9 modificada.");
-    int r=programa(car,casa); avance(1000);
+    int r=programa(car,casa,sd); avance(1000);
     if(r==1){ graba(car,T("idioma.txt"),T("Persona4Port.tmp"),(const uint8_t*)(ingles?"en":"es"),2); return 0; }
     di("ERROR: no pude grabar el juego en la SD."); return 2;
 }
