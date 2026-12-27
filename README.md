@@ -32,14 +32,14 @@ En Linux: `./p4instalar juego.iso /ruta/de/la/SD es` (o `en`).
 
 El instalador saca todo de **tu** ISO. Los datos del juego (CVM, cinemáticas y
 Wiki) se guardan en `3ds/Persona4Port`, y el programa del port en
-`P4Port/Persona4Port.3dsx`, fuera de `3ds/`, que es donde lo abre el acceso
+`3ds/Persona4Port/Persona4Port.3dsx`, fuera de `3ds/`, que es donde lo abre el acceso
 directo HOME:
 
 - los datos del juego;
 - las 21 cinemáticas, convertidas al formato de la 3DS;
 - la Wiki con los 201 Personas girando en 3D en la pantalla de abajo;
 - la pantalla de abajo en el idioma elegido y el port en
-  `P4Port/Persona4Port.3dsx`.
+  `3ds/Persona4Port/Persona4Port.3dsx`.
 
 Si se corta, vuelve a abrirlo: aprovecha lo que ya estaba hecho. Para cambiar
 de idioma, repítelo con el otro. Guarda una copia `.bak` del programa anterior.
@@ -51,7 +51,7 @@ idioma, y pulsa el botón: no hace falta la ISO. En Linux:
 `./p4instalar /ruta/de/la/SD es`.
 
 Al actualizar desde una versión anterior, el instalador deja el programa en
-`P4Port/Persona4Port.3dsx` y retira la copia antigua de
+`3ds/Persona4Port/Persona4Port.3dsx` y retira la copia antigua de
 `3ds/Persona4Port/Persona4Port.3dsx`. Si ya instalaste la CIA nueva, pasa
 primero este instalador actualizado antes de abrir el acceso HOME: con solo la
 SD si tu instalación ya tenía las cinemáticas y la Wiki, o con tu ISO si vienes
@@ -75,12 +75,12 @@ To update, download the new installer and pick only the SD card: no ISO needed,
 and your saves are backed up first. If you used an older installer, run this
 updated installer once before opening the new HOME shortcut (SD only if your
 install already had videos and the Wiki; otherwise select your ISO too); it
-puts the program at `P4Port/Persona4Port.3dsx`.
+puts the program at `3ds/Persona4Port/Persona4Port.3dsx`.
 
 Otros archivos: [acceso directo HOME](P4.cia) · [Android](P4SD.apk) (solo
 prepara los datos, sin cinemáticas ni Wiki) · [versiones anteriores y
 preparador antiguo](preparador/english/README.md). El acceso HOME abre
-`P4Port/Persona4Port.3dsx` (fuera de `3ds/`, así no aparece en Homebrew
+`3ds/Persona4Port/Persona4Port.3dsx` (fuera de `3ds/`, así no aparece en Homebrew
 Launcher); instala la CIA actualizada desde FBI para cambiar el icono. El código
 del instalador está en `preparador/unificado/`. La ISO y los CVM no se
 distribuyen aquí.

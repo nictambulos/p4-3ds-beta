@@ -129,7 +129,7 @@ static int guion(FILE*f,const C*car){ // e2.bin = trozos de DATA y BTL de la ISO
     while(ok&&q+12<=n){ uint32_t m=l4(g+q),l=l4(g+q+4),p=l4(g+q+8),c=l>>28; l&=0xfffffff; q+=12; if(q+m>n||(I64)o+m+l>N||c>1){ ok=0; break; } memcpy(d+o,g+q,m); q+=m; o+=m; if(l){ FILE*h=c&&FB?FB:f; if(salta(h,A[c].pos+p,SEEK_SET)||fread(d+o,1,l,h)!=l) ok=0; o+=l; } }
     ok=ok&&o==N&&crc(0,d,N)==0x18f66396; if(ok){ C a[RUTA]; uint32_t m=0; junta(a,RUTA,car,T("e2.bin")); uint8_t*v=lee(a,&m); if(!(v&&m==N&&!memcmp(v,d,N))) ok=graba(car,T("e2.bin"),T("Persona4Port.tmp"),d,N); free(v); } free(d); free(g); return ok;
 }
-static int programa(const C*car,const C*casa){ if(!pon(car,T("abajo.bin"),T("abajo_anterior.bak"),2+ingles)||!pon(casa,T("Persona4Port.3dsx"),T("Persona4Port_anterior.bak"),ingles)) return -1; C viejo[RUTA]; junta(viejo,RUTA,car,T("Persona4Port.3dsx")); if(existe(viejo)) borra(viejo); return 1; }
+static int programa(const C*car){ return pon(car,T("abajo.bin"),T("abajo_anterior.bak"),2+ingles)&&pon(car,T("Persona4Port.3dsx"),T("Persona4Port_anterior.bak"),ingles)?1:-1; }
 // --- partidas: copia comprobada antes de tocar nada ---
 #include <time.h>
 #ifdef _WIN32
@@ -165,7 +165,6 @@ static int guarda(const C*car,C*r){ C d[RUTA],p[RUTA],u[RUTA]; r[0]=u[0]=0; junt
     char t[32]; C w[32]; time_t h=time(0); strftime(t,32,"%Y%m%d-%H%M%S",localtime(&h)); int i=0; do w[i]=t[i]; while(t[i++]); C x[40]={'_'}; for(i=0;(x[i+1]=w[i]);i++);
     crea(d); junta(p,RUTA,d,x); if(mios(car,(crea(p),p),0)!=c) return 0; junta(r,RUTA,d,w); if(mueve(p,r)) return 0; di("Partidas y ajustes copiados en 3ds/Persona4Port/partidas_copia/%s",t); return 1; }
 static void dondecar(C*car,const C*sd){ C p[RUTA]; junta(p,RUTA,sd,T("3ds")); junta(car,RUTA,p,T("Persona4Port")); }
-static void dondecasa(C*casa,const C*sd){ junta(casa,RUTA,sd,T("P4Port")); }
 static int instalado(const C*sd){ C c[RUTA],p[RUTA]; dondecar(c,sd); for(int i=0;i<4;i++){ junta(p,RUTA,c,A[i].w); if(mide(p)!=A[i].bien) return 0; } return 1; }
 static int idioma(const C*sd){ C c[RUTA],p[RUTA]; dondecar(c,sd); junta(p,RUTA,c,T("idioma.txt")); FILE*f=abre(p,"rb"); char t[2]={0}; if(!f) return -1; int n=fread(t,1,2,f); fclose(f); return n!=2?-1:!memcmp(t,"en",2)?1:!memcmp(t,"es",2)?0:-1; }
 static FILE*FB; // BTL.CVM suelto cuando se actualiza sin ISO
@@ -192,7 +191,6 @@ static int prepara1(const C*iso,const C*sd){
     }
     if(!existe(sd)){ di("ERROR: no encuentro la carpeta de la SD."); fclose(f); return 2; }
     junta(p,RUTA,sd,T("3ds")); crea(p); junta(car,RUTA,p,T("Persona4Port")); crea(car); if(!existe(car)){ di("ERROR: no puedo crear 3ds/Persona4Port en la SD."); fclose(f); return 2; }
-    dondecasa(casa,sd); crea(casa); if(!existe(casa)){ di("ERROR: no puedo crear P4Port en la SD."); fclose(f); return 2; }
     int pone[4]; for(int i=0;i<4;i++){ junta(p,RUTA,car,A[i].w); I64 t=mide(p); pone[i]=t!=A[i].tam; if(pone[i]){ falta+=A[i].tam; total+=2*A[i].tam; } }
     nE=0; cvm(f,A[0].pos); cvm(FB?FB:f,A[1].pos); C mv[RUTA]; junta(mv,RUTA,car,T("movies")); crea(mv); int hv[21],nv=0,hw; char sf[32]; I64 vp,vt; uint32_t ln; uint8_t*lam=saca(4+ingles,&ln); if(!lam){ di("ERROR: falta memoria."); fclose(f); return 2; }
     for(int i=0;i<21;i++){ nvid(i,sf,p,car,T(".P4M")); hv[i]=!videobien(p); if(hv[i]){ if(!busca(0,sf,&vp,&vt)){ di("ERROR: en la ISO falta la cinem\xc3\xa1tica %s.",sf); fclose(f); free(lam); return 2; } nv++; falta+=vt*31/10; total+=vt*4; } }
@@ -203,7 +201,7 @@ static int prepara1(const C*iso,const C*sd){
     if(hw){ C q[RUTA]; di("Dibujando los Personas en 3D para la pantalla de abajo..."); junta(p,RUTA,car,T("wiki.bin")); junta(q,RUTA,car,T("wiki.tmp")); if(!wikibin(FB?FB:f,busca,0,lam,q,p,avwiki)){ fclose(f); free(lam); di(cancela?"Cancelado.":"ERROR: no pude crear la Wiki."); return 2; } }
     if(!ingles){ di("Traduciendo los di\xc3\xa1logos al espa\xc3\xb1ol..."); if(!guion(f,car)) di("Aviso: no pude traducir los di\xc3\xa1logos (los textos de esta ISO son distintos); saldr\xc3\xa1n en ingl\xc3\xa9s."); }
     free(lam); fclose(f); if(raro) di("Aviso: alg\xc3\xban archivo no mide lo mismo que el m\xc3\xado; puede que tu ISO est\xc3\xa9 modificada.");
-    int r=programa(car,casa); avance(1000);
+    int r=programa(car); avance(1000);
     if(r==1){ graba(car,T("idioma.txt"),T("Persona4Port.tmp"),(const uint8_t*)(ingles?"en":"es"),2); return 0; }
     di("ERROR: no pude grabar el juego en la SD."); return 2;
 }
