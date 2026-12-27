@@ -1286,8 +1286,9 @@ tec:
     # niebla por distancia (el port nunca la dibujaba)
     if 'sinniebla' not in sys.argv and 'sinsilueta' not in sys.argv:
         p.put(0x103de0,f"bl #{NN['plano']}")
-    # inicio de pelea: todos entran corriendo hacia el enemigo, como el protagonista
-    if 'sinpelea' not in sys.argv: p.put(0x120c48,f"b #{0x121140}")
+    # Mantener la entrada original al combate. El salto experimental a 0x121140
+    # puede romper el primer encuentro y se deja desactivado por defecto.
+    if 'peleaexperimental' in sys.argv: p.put(0x120c48,f"b #{0x121140}")
     # el juego guarda el color de cada vertice suelto en +12; el port lo leia en +24 (siempre 0): cartas del barajado y brillos invisibles
     p.put(0x104470,'ldr r6, [r2, #0xc]')
     KA=p.modulo('depura','k.c',pinta=0x107588,camara=0x2761b8,marco=0x47cba4)
