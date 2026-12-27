@@ -10,6 +10,8 @@ enciclopedia de Personas desde la pantalla inferior.
 
 ![Logo del proyecto](docs/logo.png)
 
+![Imagen del icono y banner del acceso HOME de Persona 4](docs/persona4-home-banner.png)
+
 **Código abierto · MIT para el código original.** ¡Nos encantará que clones el
 repo y sigas avanzando el port! Haz un fork, comparte tus mejoras o abre un
 issue con tus pruebas. Consulta [Cómo colaborar](CONTRIBUTING.md),
@@ -63,8 +65,11 @@ and your saves are backed up first.
 
 Otros archivos: [acceso directo HOME](P4.cia) · [Android](P4SD.apk) (solo
 prepara los datos, sin cinemáticas ni Wiki) · [versiones anteriores y
-preparador antiguo](preparador/english/README.md). El código del instalador está
-en `preparador/unificado/`. La ISO y los CVM no se distribuyen aquí.
+preparador antiguo](preparador/english/README.md). El acceso HOME abre
+`P4Port/Persona4Port.3dsx` (fuera de `3ds/`, así no aparece en Homebrew
+Launcher); instala la CIA actualizada desde FBI para cambiar el icono. El código
+del instalador está en `preparador/unificado/`. La ISO y los CVM no se
+distribuyen aquí.
 
 ## La pantalla inferior
 
