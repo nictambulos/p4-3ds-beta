@@ -5,6 +5,9 @@ ks=K.Ks(K.KS_ARCH_ARM,K.KS_MODE_ARM)
 def asm(t,a):
     import re
     assert not re.search(r'\bldr\w*\s+\w+\s*,\s*=',re.sub(r'"[^"]*"','',t)),'keystone ignora ldr rX,=valor: usar .word'
+    # el emulador acepta instrucciones que la 3DS (ARMv6K + VFPv2) no tiene y alli cierran el juego: no dejar que entren
+    x=re.search(r'(?im)^\s*(?:\w+:\s*)?(vmov\S*\s+[sd]\d+\s*,\s*#.*|(?:movw|movt|ubfx|sbfx|bfi|bfc|mls|sdiv|udiv|rbit|vfm|vfnm|dmb|dsb|isb|vdup|vld\d|vst\d)\w*\b.*)',t)
+    assert not x,'la 3DS no tiene esta instruccion: '+x[1]
     return bytes(ks.asm(t,a)[0])
 CAVE=B+((cs+15)&~15)
 SH=0x10000     # cuanto crece el programa

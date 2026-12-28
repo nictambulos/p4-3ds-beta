@@ -1758,7 +1758,7 @@ fin:
     assert w(0x14a74c)>>16==0xed9f
     p.put(0x14a74c,f"""bl #{p.add("""
  vldr s2, cien
- vmov.f32 s0, #2.0
+ vldr s0, dos
  vcmpe.f32 s16, s0
  vmrs apsr_nzcv, fpscr
  vldrge s2, fondo
@@ -1767,6 +1767,8 @@ cien:
  .float 100.0
 fondo:
  .float 65535.0
+dos:
+ .float 2.0
 """)}""")
 # barajado: al sacar la carta de una Persona nueva, preguntar si se queda con ella (No: la carta se va y no se entrega nada)
 if 'sinquedar' not in sys.argv:
