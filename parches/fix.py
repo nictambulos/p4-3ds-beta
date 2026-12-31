@@ -884,7 +884,7 @@ b #{0x102e4c}""")
         if 'sinsilueta' not in sys.argv:
             NM=0x1040fc
             if 'sinniebla' not in sys.argv: NN=p.modulo('niebla','n.c',defs=(('-DTRAZAR',) if 'retr' in sys.argv else ('-DKOMAS',) if 'komas' in sys.argv else ()) + (('-DNIEBLA_ESTILO',) if 'estilo' in sys.argv else ()),LOGF=0x10ab70,matriz_o=0x1040fc,flecha=0x481b08); NM=NN['nmat']; p.put(0x1044d4,f"bl #{NN['retr']}") if 'sinniebla' not in sys.argv else None
-            SS=p.modulo('sombra','s.c',defs=('-DLEJOS=900.f','-DFUERZA=.45f','-DALTO=6.f','-DGRUESO=7.f')+(('-DCUENTA',) if 'cuenta' in sys.argv else ()),a_lista=0x26913c,corre=0x2b7b70,luz=0x2b3f6c,matriz_o=NM,uniforme_o=0x1015ec,disco=disco,malla=ee)
+            SS=p.modulo('sombra','s.c',defs=('-DCERCA=0x98ecf4','-DLEJOS=900.f','-DFUERZA=.45f','-DALTO=6.f','-DGRUESO=7.f')+(('-DCUENTA',) if 'cuenta' in sys.argv else ()),a_lista=0x26913c,corre=0x2b7b70,luz=0x2b3f6c,matriz_o=NM,uniforme_o=0x1015ec,disco=disco,malla=ee)
             p.put(0x104e58,f"bl #{SS['captura']}"); p.put(0x10493c,f"bl #{SS['uniforme']}"); p.put(0x104aa8,f"bl #{SS['dibuja']}")
             dib=SS['dibuja']; p.put(0x2c0810,f"b #{SS['sombra']}")
             if 'solojug' not in sys.argv: p.put(0x2c0bd8,f"b #{SS['sombra']}")
@@ -1762,6 +1762,7 @@ t:
 # al saltar en medio de una escena, la anterior seguia viva (dialogos encimados, modelos y memoria): se termina con su propio cierre
 # (la limpieza de lo que queda vivo al saltar esta en abajo/b.c: limpia)
 # (y a que el lugar acabe de cargar: 0x7642e4=1 apaga el dibujo; si se interrumpia quedaba apagado y el combate se atascaba. Tope 240 cuadros)
+# (y a que terminen de cargar los personajes y enemigos, 0x922be0 +0x30c: si se cancelaban, el combate usaba modelos vacios: cuelgue)
 # un salto espera a que termine el cambio de escena que ya esta en marcha (antes se pisaban: sequence.c:255)
 if 'sincierre' not in sys.argv:
     a=p.add(f"""
@@ -1779,6 +1780,27 @@ q1:
  push {{r1, r2}}
  ldr r0, k2
  ldr r0, [r0]
+ cmp r0, #1
+ beq q4
+ ldr r1, k4
+ mov r2, #12
+q5:
+ ldr r0, [r1], #4
+q6:
+ cmp r0, #0
+ beq q7
+ push {{r3}}
+ ldr r3, [r0, #0x30c]
+ cmp r3, #0
+ pop {{r3}}
+ movne r0, #1
+ bne q4
+ ldr r0, [r0, #0x308]
+ b q6
+q7:
+ subs r2, r2, #1
+ bne q5
+q4:
  ldr r1, k3
  ldr r2, [r1]
  cmp r0, #1
@@ -1796,6 +1818,7 @@ q2:
 k1: .word 0x764298
 k2: .word 0x7642e4
 k3: .word 0x98ec20
+k4: .word 0x922be0
 """); assert w(0x109c4c)>>24==0xeb; p.put(0x109c4c,f'bl #{a}')
     assert w(0x10a574)>>24==0xeb; p.put(0x10a574,f'bl #{a}')
 # punteros vacios que la PS2 toleraba (leia ceros) y la 3DS no: al cerrar un piso o una pelea
@@ -2538,4 +2561,128 @@ tx:
  .asciz "TZ %x %d %d %d"
 """)
     p.put(0x32ce24,f'b #{a}')
+# New 3DS a 804 MHz y con su segunda cache: el port llamaba a osSetSpeedup con una marca que nadie enciende (0x989948),
+# asi que al arrancar y al volver de HOME pedia la velocidad de una 3DS normal. En una 3DS normal el sistema ignora la peticion
+if 'sinturbo' not in sys.argv: p.put(0x485a14,'mov r0, #3'); p.put(0x485a18,'mov r0, #3')
+# sonido: solo habia 0,2 s adelantados y cualquier tropiezo de la SD (en consola se vieron de 1,3 y 2 s al cargar retratos) cortaba la musica y las voces.
+# Ahora 4 trozos de 24576 muestras para la primera voz (la musica) y de 16384 para las demas
+if 'sinbufer' not in sys.argv:
+    k=p.add("""
+ cmp r4, #0
+ mov r0, #0x40000
+ moveq r0, #0x60000
+ add r0, r0, #0x200
+ b #0x10fa74
+"""); p.put(0x10fa70,f'b #{k}')
+    k=p.add("""
+ cmp r6, #0
+ mov lr, #0x10000
+ moveq lr, #0x18000
+ add lr, lr, #0x80
+ add r0, r0, lr
+ cmp r0, lr, lsl #2
+ b #0x10efec
+"""); p.put(0x10efe4,f'b #{k}')
+    k=p.add("""
+ ldr r1, [sp, #0x2c]
+ cmp r1, #0
+ mov r2, #0x4000
+ moveq r2, #0x6000
+ cmp r3, r2
+ b #0x10f334
+"""); p.put(0x10f330,f'b #{k}')
+if 'paronsd' in sys.argv:  # solo pruebas: una de cada 12 lecturas de sonido se queda parada 1,3 s
+    k=p.add(f"""
+ push {{r0-r4, lr}}
+ {M('r4',0x98ecf8)}
+ ldr r0, [r4]
+ add r0, r0, #1
+ cmp r0, #12
+ movge r0, #0
+ str r0, [r4]
+ blt psd
+ {M('r0',1300000000)}
+ mov r1, #0
+ bl #{0x48eccc}
+psd:
+ pop {{r0-r4, lr}}
+ b #{0x4958dc}
+"""); p.put(0x10e8dc,f'bl #{k}')
+    k=p.add(f"""
+ push {{r0-r4, lr}}
+ ldr r0, [sp, #0x2c]
+ mov r2, #4
+pvb:
+ ldrb r3, [r0, #0xd5]
+ sub r3, r3, #1
+ cmp r3, #1
+ bls pvf
+ add r0, r0, #0x18
+ subs r2, r2, #1
+ bne pvb
+ {M('r4',0x98ed00)}
+ ldr r0, [r4]
+ add r0, r0, #1
+ str r0, [r4]
+pvf:
+ pop {{r0-r4, lr}}
+ b #{0x487cec}
+"""); p.put(0x10f3b8,f'bl #{k}')  # cuenta en 0x98ed00 las veces que la cola estaba vacia (1 por cada pista que arranca es normal)
+# huecos de textura: al soltar una textura fija se comparaba con los huecos que quedaban (+0x350) y no con el total (+0x34c): siempre "bad slot" y no se devolvia nunca.
+# Se iban gastando con cada cambio de zona y combate (196 -> 0) hasta dejar sin sitio a las demas
+if 'sinhuecos' not in sys.argv:
+    p.put(0x43c760,'ldr r0, [r0, #0x34c]'); p.put(0x43cc94,'ldr lr, [lr, #0x34c]')
+# combate: una unidad cuya carga se cancelo quedaba "lista" sin modelo (+0xdc = 0) y se recorria una lista vacia sin fin (cuelgue o cierre). Sin modelo no hay nada que preparar
+if 'sinmodelo' not in sys.argv:
+    k=p.add("""
+ ldr r1, [r0, #0xdc]
+ cmp r1, #0
+ bxeq lr
+ push {r4, lr}
+ b #0x2670d4
+"""); p.put(0x2670d0,f'b #{k}')
+    k=p.add("""
+ cmp r0, #0
+ bxeq lr
+ push {r4, r5, r6, r7, r8, lr}
+ b #0x2f1884
+"""); p.put(0x2f1880,f'b #{k}')
+# un guion que pide otro evento justo cuando un salto esta quitando el anterior: el gestor ya no existe y se leia memoria invalida (cierre). Ahora espera
+k=p.add("""
+ bl #0x1a19c4
+ cmp r0, #0
+ moveq r3, #0
+ beq #0x215418
+ ldr r0, [r5, #4]
+ b #0x215428
+"""); p.put(0x215424,f'b #{k}')
+# al salir se devolvia toda la memoria con hilos del programa todavia vivos (su pila esta ahi): cierre feo de la consola.
+# Si no hay que volver a otro programa, terminar directamente: el sistema libera todo solo
+if 'sinfin' not in sys.argv:
+    k=p.add(f"""
+ {M('r3',0x98cca8)}
+ ldr r3, [r3]
+ cmp r3, #0
+ beq #{0x48ec9c}
+ mov r4, #0
+ b #{0x48f50c}
+"""); p.put(0x48f508,f'b #{k}')
+# modo 3D para New 3DS (modulos/tres): apagado con el deslizador abajo
+if 'sin3d' not in sys.argv and 'hd' in sys.argv:
+    def ojos(a,cod,j,pos):  # copia el programa de vertices a[...] con dos instrucciones antes de escribir la posicion
+        o=a-RO; b=bytes(p.dat[o:o+0x500]); assert b[:4]==b'DVLB'; ve,=struct.unpack_from('<I',b,8); assert b[12:16]==b'DVLP'
+        co,cn,oo,on=struct.unpack_from('<4I',b,12+8); assert cn==cod and on==20
+        c=list(struct.unpack_from(f'<{cn}I',b,12+co)); assert c[j]==pos
+        c[j:j]=[0x38<<26|0x15<<24|0x15<<17|0x78<<10|0x15<<5|20, 0x15<<21|0x79<<12|0x15<<7|21]  # pos+=pos.wwww*c88; pos+=c89
+        od=b[12+oo:12+oo+8*on]+struct.pack('<4I',0x0d86dfef,0,0x0006c36f,0)
+        cab=bytearray(b[12:12+co]); assert co==40,co
+        nco=co; noo=nco+4*len(c); struct.pack_into('<4I',cab,8,nco,len(c),noo,on+2); struct.pack_into('<I',cab,24,noo+len(od))
+        v=bytearray(b[ve:]); mi,fin=struct.unpack_from('<II',v,8); assert (mi,fin)==(0,cn),(mi,fin); struct.pack_into('<I',v,12,fin+2)
+        x=max(struct.unpack_from('<I',v,0x18+8*k)[0]+struct.unpack_from('<I',v,0x1c+8*k)[0]*t for k,t in ((0,20),(1,4),(2,8),(3,8),(4,1)))
+        return p.data(b'DVLB'+struct.pack('<II',1,12+noo+len(od))+bytes(cab)+struct.pack(f'<{len(c)}I',*c)+od+bytes(v[:x+3&~3]))
+    for q,a,cod,j,pos in ((0x101ef4,0x4b2d70,33,7,0x4c015007),(0x101f28,0x4b2a80,69,43,0x4c01500d)):  # al cargarlos (DVLB_ParseFile)
+        k=ojos(a,cod,j,pos); x=p.add(f"{M('r0',k)}\nb #{0x487774}"); p.put(q,f'bl #{x}')
+    TR=p.modulo('tres','t.c',defs=('-DPT=0x98ecf0','-DFUERZA=.022f','-DCERCA=0x98ecf4'),lineal=0x483930,pide=0x10b680,mete=0x486780,pasa=0x4824e4,restaura=0x480f34)
+    e_=p.add(f"push {{r0-r3, ip, lr}}\nbl #{TR['empieza']}\npop {{r0-r3, ip, lr}}\nb #{0x48241c}")
+    p.put(0x1023c4,f'bl #{e_}'); p.put(0x482a5c,f"bl #{TR['presenta']}")
 p.save(sys.argv[1])

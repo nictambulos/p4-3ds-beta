@@ -19,6 +19,9 @@ SEC void sombra(u32 ctx,u32*o){
         *(volatile float*)0x98e504=w; *(volatile float*)0x98e508=x;
         #endif
         if(w<-160||x>1.35f*w+160) return;
+        #ifdef CERCA
+        if(w>40&&(w<*(volatile float*)CERCA)) *(volatile float*)CERCA=w;   // personaje mas cercano: ahi enfoca el modo 3D
+        #endif
     }
     #endif
     i=((unsigned short*)o)[5]; if((i==3||i==4)&&o[0x50/4]&&((u32*)o[0x50/4])[1]){ // los demas: silueta solo de cerca y hasta 4 por cuadro; si no, la redonda
