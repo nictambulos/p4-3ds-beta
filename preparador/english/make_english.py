@@ -43,7 +43,7 @@ TRANSLATIONS = {
     "A\\303\\232N NO HAY PERSONAS": "NO PERSONAS YET", "Toca aqu\\303\\255 para verlas todas.": "Tap here to see all.",
     "VISTAS": "SEEN", "VER TODAS": "VIEW ALL", "ARCANO": "ARCANA",
     'v?"Ya la":"Sin"': 'v?"Already":"Not yet"', 'v?"viste":"ver"': 'v?"seen":"seen"',
-    "FALTA TELE.BIN": "MISSING TELE.BIN", "Copia tele.bin en la carpeta Persona4Port de la SD.": "Copy tele.bin to the Persona4Port folder.",
+    "ABAJO.BIN ES VIEJO": "OLD ABAJO.BIN", "Vuelve a usar el instalador nuevo del port.": "Run the new installer of the port again.", "Copia tele.bin en la carpeta Persona4Port de la SD.": "Copy tele.bin to the Persona4Port folder.",
     "%d cuadros por segundo": "%d frames per second", "Toca una fila para cambiarla": "Tap a row to change it",
     "Hecho con Claude": "Made with Claude",
 }
