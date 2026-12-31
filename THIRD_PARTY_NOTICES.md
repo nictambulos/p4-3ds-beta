@@ -15,3 +15,5 @@
   licencias. Los pesos del modelo de traducción no se incluyen.
 - El instalador usa [pl_mpeg](https://github.com/phoboslab/pl_mpeg), de Dominic
   Szablewski, con licencia MIT.
+- Los rótulos de la pelea usan las fuentes Barlow y Alegreya Sans, con licencia
+  SIL Open Font License 1.1 ([copia](arte/fuentes/OFL.txt)).
