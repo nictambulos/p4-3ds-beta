@@ -10,7 +10,7 @@ def asm(t,a):
     assert not x,'la 3DS no tiene esta instruccion: '+x[1]
     return bytes(ks.asm(t,a)[0])
 CAVE=B+((cs+15)&~15)
-SH=0x10000     # cuanto crece el programa
+SH=0x60000     # cuanto crece el programa (el relleno vacio da para 0x9d000)
 FRO=0x4bbf60  # fin de las constantes de verdad (lo demas es relleno)
 EXTRA=0x1600  # memoria extra en cero para mis variables (0x98e480..)
 class P:
@@ -37,6 +37,7 @@ class P:
             raise SystemExit('cabecera extendida')
         out=bytes(h)+bytes(code)+bytes(d[:rs-SH])+bytes(d[rs:])
         open(fn,'wb').write(out); print('escrito',fn,len(out),'cueva',len(s.cave))
+    def archivo(s,carpeta,nombre): D='/ruta/al/proyecto/'; return s.data(open(D+carpeta+'/'+nombre,'rb').read())   # datos propios dentro del programa
     def modulo(s,carpeta,fuente,opt='-Os',defs=(),**sym):
         """compila un .c y lo agrega al final del programa; devuelve sus funciones"""
         import subprocess,re,os

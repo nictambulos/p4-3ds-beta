@@ -257,26 +257,81 @@ key=p.add("""
  bx lr
 """)
 for x in (0x10af9c,0x10afcc): p.put(x,f'bl #{key}\nnop')
+sal=p.add(f"""
+ {M('r4',0x98ec4c)}
+ mov r0, #1
+ str r0, [r4]
+ bl #{0x489528}
+ mov r0, #2
+ str r0, [r4]
+ svc #0x03
+esp:
+ b esp
+""")
+# al salir se espera al hilo de avisos del sistema 2 s como mucho (antes, sin limite: si el juego estaba trabado, no salia nunca)
+for d in (0x4895c8,0x489650,0x4896fc): p.put(d,'mov r2, #0x77000000')
+for d in (0x4895cc,0x489654,0x489704): p.put(d,'mov r3, #0')
+# salir desde el vigilante: se le pide al hilo principal; si en 3 s no empezo, o en 5 s mas no termino, se cierra a la fuerza
 q=p.add(f"""
- push {{r4, lr}}
  {M('r4',QUIT)}
  mov r0, #1
  str r0, [r4]
  {M('r0',3000000000&0xffffffff)}
  mov r1, #0
  bl #{0x48eccc}
- pop {{r4, lr}}
- b #{0x10aef0}
+ {M('r4',0x940dbc)}
+ ldr r0, [r4]
+ cmp r0, #0
+ beq ya
+ {M('r0',5000000000&0xffffffff)}
+ mov r1, #{5000000000>>32}
+ bl #{0x48eccc}
+ya:
+ b #{sal}
 """)
 p.put(0x10b008,f'bl #{q}')
-# HOME con el juego trabado: si el hilo principal lleva 8 s sin avanzar (r7, decimas) y HOME sigue pendiente, salir
+# --- HOME y cierre ---
+# GUA: cuadro del ultimo paso de guardado. El juego guarda en varios pasos seguidos; cerrar en medio dejaba la partida a medias.
+GUA=0x98ec48
+for d,op in ((0x10d2b4,'mov ip, r1'),(0x10d408,'push {r4, r5, r6, lr}'),(0x10d54c,'push {r4, r5, r6, lr}')):
+    g=p.add(f"push {{r2, r3}}\n{M('r2',0x940db4)}\nldr r2, [r2]\n{M('r3',GUA)}\nadd r2, r2, #1\nstr r2, [r3]\npop {{r2, r3}}\n{op}\nb #{d+4}")
+    p.put(d,f'b #{g}')
+# vigilante (cada decima desde 1,5 s sin avanzar; r7=decimas). Tres casos:
+#  - ya se esta saliendo y no termina en 6 s: salida de emergencia (antes la consola quedaba trabada)
+#  - HOME apretado con el juego trabado 8 s: salir; si estaba guardando, espera hasta 30 s
+#  - HOME ya pidio cerrar: como antes
 hm=p.add(f"""
+ {M('r0',0x940dbc)}
+ ldr r0, [r0]
+ cmp r0, #0
+ beq norm
+ cmp r7, #60
+ movlo r0, #0
+ bxlo lr
+ b #{sal}
+norm:
  {M('r0',0x98ca94)}
  ldrb r0, [r0]
- cmp r7, #80
- movlo r0, #0
  cmp r0, #0
- bxne lr
+ beq cierre
+ cmp r7, #80
+ blo cierre
+ {M('r2',GUA)}
+ ldr r2, [r2]
+ cmp r2, #0
+ beq cierre1
+ {M('r3',0x940db4)}
+ ldr r3, [r3]
+ sub r3, r3, r2
+ cmp r3, #90
+ bhs cierre1
+ cmp r7, #300
+ movlo r0, #0
+ bxlo lr
+cierre1:
+ mov r0, #1
+ bx lr
+cierre:
  b #{0x48950c}
 """)
 p.put(0x10aff4,f'bl #{hm}')
@@ -291,6 +346,17 @@ m=p.add(f"""
  mov r0, #0
  pop {{r4, pc}}
 go:
+ {M('r4',GUA)}
+ ldr r4, [r4]
+ cmp r4, #0
+ beq libre
+ {M('r0',0x940db4)}
+ ldr r0, [r0]
+ sub r0, r0, r4
+ cmp r0, #60
+ movlo r0, #1
+ poplo {{r4, pc}}
+libre:
  pop {{r4, lr}}
  b #{0x48a7b0}
 """)
@@ -1249,15 +1315,28 @@ val:
  .word 0xc2a00000
 """)
         p.put(0x2d871c,f'bl #{capa}')
-        # texto automatico: antes apretaba A a ciegas; ahora espera segun las letras de cada texto
-        LET=0x8c024e; au=0 if 'autosi' in sys.argv else 1
+        # texto automatico: espera segun las letras de cada texto, medido en tiempo real (reloj de la consola) y no en cuadros:
+        # con el juego a 20 cuadros la espera se alargaba. Una unidad = 2^23 tics = 31 ms. Frase normal ~2,7 s; nunca mas de 3,5 s
+        LET=0x8c024e; T0=0x98ec38; au=0 if 'autosi' in sys.argv else 1
         esp=hud(f"""
+ push {{r0, r1, r3, r4}}
+ svc #0x28
+ lsr r4, r0, #23
+ orr r4, r4, r1, lsl #9
+ ldr r1, [sp, #4]
+ ldr r2, ini
+ cmp r1, #1
+ strls r4, [r2]
+ ldr r3, [r2]
+ sub r4, r4, r3
  ldr r2, aut
  ldr r2, [r2]
  cmp r2, #{0 if au else 77}
  beq no
+ cmp r1, #4
+ bls no
  ldr r2, [r6, #0x20]
- mov ip, #0
+ mov ip, #28
 lin:
  cmp r2, #0
  beq fin
@@ -1270,17 +1349,22 @@ let:
  ldr r2, [r2, #0x24]
  b lin
 fin:
- add ip, ip, ip, lsr #1
- add ip, ip, #40
- cmp r1, ip
- bhi #{0x279ffc}
+ cmp ip, #112
+ movhi ip, #112
+ cmp r4, ip
+ bls no
+ pop {{r0, r1, r3, r4}}
+ b #{0x279ffc}
 no:
+ pop {{r0, r1, r3, r4}}
  ldr r2, tec
  b #{0x279fa0}
 aut:
  .word 0x93fb60
 tec:
  .word {LET}
+ini:
+ .word {T0}
 """)
         p.put(0x279f9c,f'b #{esp}'); p.put(0x1108ec,'nop'); p.put(0x110a1c,f'b #{0x1108f0}')
     # niebla por distancia (el port nunca la dibujaba)
@@ -1320,8 +1404,9 @@ tec:
         assert w(0x11091c)==0xe1dd40fe,hex(w(0x11091c)); pl=p.add(f"push {{r0, r1, r2, r3, ip, lr}}\nadd r0, sp, #{24+12}\nmov r1, r5\nbl #{PL['palanca']}\npop {{r0, r1, r2, r3, ip, lr}}\nb #{0x110960}"); p.put(0x11091c,f'b #{pl}')
     # modelos con partes transparentes en mazmorras: color sin profundidad, como la PS2 (las sombras salian recortadas)
     if 'sindoble' not in sys.argv:
-        DB=p.modulo('doble','d.c',defs=('-DDIARIO',) if 'doblelog' in sys.argv else (),dibuja=ee,alfa=0x481f98,prof=0x481f6c,LOGF=0x10ab70)
-        p.put(0x104aa8,f"bl #{DB['doble']}"); p.put(0x104b1c,f"bl #{DB['doble']}")
+        DB=p.modulo('doble','d.c',defs=(('-DDIARIO',) if 'doblelog' in sys.argv else ())+(('-DLADO=1',) if 'lado1' in sys.argv else ()),dibuja=ee,alfa=0x481f98,prof=0x481f6c,LOGF=0x10ab70,cara=0x481eac,vacia=0x48d4c4)
+        p.put(0x104b1c,f"bl #{DB['doble']}")
+        pz=p.add(f"push {{r5, lr}}\nbl #{DB['pieza']}\npop {{r5, pc}}"); p.put(0x104aa8,f"bl #{pz}"); assert w(0x104ab0)==0xe5952008; p.put(0x104ab0,'mov r2, r0')   # caras duplicadas
     # aros y discos de los efectos (effPolygonRing.c): el port leia la Y y la Z del punto anterior; el disco salia ovalado y sin
     # cerrar (cuerpo de las sombras de mazmorra). Al acabar cada radio se rehacen: y=0, z=radio*seno ([sp+8])
     if 'sinaro' not in sys.argv:
@@ -2003,6 +2088,52 @@ espera: .word 50000000
 texto: .asciz "SD: fallo al leer el sector %lu, intento %lu\\n"
  .balign 4
 """)}""")
+# pelea al estilo de "Persona 4.5 Retaped": perilla con botones directos en lugar de la rueda de ordenes, su franja y su ayuda
+if 'sinpelea5' not in sys.argv:
+    LA=p.archivo('pelea','pelea_es.lz' if 'es' in sys.argv else 'pelea_en.lz')
+    LM=p.archivo('pelea','menu_es.lz' if 'es' in sys.argv else 'menu_en.lz')
+    PE=p.modulo('pelea','h.c',LZ=LA,LM=LM,teclas=0x48dcc0,mueve=0x14864c,permite=0x1719c0,lineal=0x483930,limpia=0x48d4c4,dos_d=0x14653c,
+        costo=0x2c5bb8,sirve=0x2c5e64,elem=0x2c4f4c,afin=0x2cb3e0,sabido=0x171b3c,ficha=0x2d1d60,turno=0x11fbb8,marco0=0x149c30,mascara0=0x14a6bc,nieve0=0x14a7a4,aplana=0x16d5e4,avisa0=0x324e9c,vidamax=0x2c5430,spmax=0x2c57f4,nombre=0x17dc2c,corto=0x17dc7c,grupo=0x21ec98,marca0=0x321e68,bl0=0x15a4d0,bl1=0x15a034,bl2=0x1596f0,bl3=0x159b24,cara_a=0x327914,cara_b=0x327cb8,cara_c=0x326560)
+    for F,fn,w0 in ((0x14aba4,'perilla',0xe92d4ff0),(0x1472e8,'sinfranja',0xe52de004),(0x14c88c,'habil1',0xe92d41f0),(0x14bd8c,'habil2',0xe1d1c0b2),(0x14caa4,'habil1',0xe92d41f0),(0x14beb0,'habil2',0xe1d130b2)):
+        assert w(F)==w0; p.put(F,"b #%d"%p.add(f"push {{r0, r1, r2, r3, r4, lr}}\nbl #{PE[fn]}\ncmp r0, #0\npop {{r0, r1, r2, r3, r4, lr}}\nbxne lr\n.word {w0}\nb #{F+4}"))
+    for F,fn,t in ((0x1108b8,'botones',0x48dcc0),(0x148a70,'elige',0x14864c),(0x328204,'cara1',0x327914),(0x32822c,'cara2',0x327cb8),(0x32826c,'cara3',0x326560),(0x32809c,'noche',0x14653c),
+                   (0x14d054,'marco',0x149c30),(0x14d0ec,'eco',0x149c30),(0x14d1bc,'mascara',0x14a6bc),(0x14d270,'nieve',0x14a7a4),
+                   (0x325778,'aviso',0x324e9c),(0x321f44,'blanco0',0x15a4d0),(0x321f5c,'blanco1',0x15a034),(0x321f74,'blanco2',0x1596f0),(0x321f8c,'blanco3',0x159b24)):
+        assert w(F)==0xeb000000|((t-F-8)>>2&0xffffff); p.put(F,f"bl #{PE[fn]}")
+    assert w(0x14d988)==0xeb000000|((0x321e68-0x14d988-8)>>2&0xffffff) and w(0x328570)==0xe92d4ff0
+    p.put(0x14d988,"bl #%d"%p.add(f"mov r3, r4\nb #{PE['marca']}"))   # objetivo: r4 = la seleccion
+    p.put(0x328570,"b #%d"%p.add(f"push {{r0, r1, r4, lr}}\nbl #{PE['placa_ini']}\nldr r0, [sp]\nldr r1, [sp, #4]\nbl sigue\nbl #{PE['placa_fin']}\npop {{r0, r1, r4, pc}}\nsigue:\n.word 0xe92d4ff0\nb #{0x328574}"))
+    assert w(0x326990)==0xe3a050ff   # vida y SP del juego: fuera mientras las caras van en fila
+    p.put(0x326990,"b #%d"%p.add(f"ldr r5, af2\nldr r5, [r5]\ncmp r5, #0\nbne #{0x326cac}\nmov r5, #0xff\nb #{0x326994}\naf2:\n.word 0x98ec70"))
+    # punto de paso de todo dibujo plano: escala y corrimiento mientras 0x98ec70 no sea 0 (caras del grupo)
+    assert [w(0x101488+4*k) for k in range(5)]==[0xedc37a00,0xe5922014,0xe3520000,0xe5902004,0xe5832004]
+    p.put(0x101488,"b #%d"%p.add(f"""
+ ldr r1, af
+ ldr ip, [r1]
+ cmp ip, #0
+ bne si
+ vstr s15, [r3]
+ ldr r2, [r2, #0x14]
+ cmp r2, #0
+ ldr r2, [r0, #4]
+ str r2, [r3, #4]
+ b #{0x10149c}
+si:
+ vldr s14, [r1, #4]
+ vldr s13, [r1, #8]
+ vmla.f32 s13, s15, s14
+ vstr s13, [r3]
+ vldr s15, [r0, #4]
+ vldr s14, [r1, #12]
+ vldr s13, [r1, #16]
+ vmla.f32 s13, s15, s14
+ vstr s13, [r3, #4]
+ ldr r2, [r2, #0x14]
+ cmp r2, #0
+ b #{0x10149c}
+af:
+ .word 0x98ec70
+"""))
 # pantalla de abajo rediseñada entera (HOY / MAPA / WIKI / SALTOS / AJUSTES); si faltan sus archivos queda la anterior
 if 'sinnueva' not in sys.argv and 'sinabajo' not in sys.argv:
     PN=p.modulo('abajo','b.c',defs=tuple(d for f,d in(('mapatodo','-DTODO'),('trazatar','-DTRAZA')) if f in sys.argv),registra=0x10ab70,olvidapisos=0x26ebec,lineal=0x483930,lineal_libre=0x483994,hay=0x2918e4,mata=0x291b90,cierraven=0x277b58,borrara=0x1aa2ac,sprintf_=0x4a637c,arcano=0x1905f0,pronos=0x3141c8,abre=0x495b00,cierra=0x4a223c,salta=0x4a0f70,lee=0x4958dc,graba=FWRITE,pide=0x10b680,copia=0x4953c8,vacia=0x48d4c4,pantalla=0x485734,toque=0x48dce0,suena=0x307f8c,hid=0x48da28,teclas=0x48dcc0)

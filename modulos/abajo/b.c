@@ -1,4 +1,4 @@
-// Pantalla de abajo completa: HOY / MAPA / WIKI / AJUSTES (dibujos en abajo.bin y wiki.bin); los saltos ya no tienen pestana
+// Pantalla de abajo completa: HOY o MAPA / WIKI / SALTOS / AJUSTES (dibujos y lista de saltos en abajo.bin; wiki en wiki.bin; fotos de los saltos, si estan, en tele.bin)
 typedef unsigned char u8; typedef signed char s8; typedef unsigned short u16; typedef short s16; typedef unsigned u32;
 extern int sprintf_(char*,const char*,...); extern int arcano(int id); extern u32 pronos(int dia,int hoy);
 extern void*abre(const char*,const char*); extern int cierra(void*); extern int salta(void*,int,int); extern u32 lee(void*,u32,u32,void*); extern u32 graba(const void*,u32,u32,void*);
@@ -46,7 +46,7 @@ typedef struct{ u16 val; u8 f,_; char t1[60],t2[64]; } DEST;
 typedef struct{
   int listo,en_lam,en_cab,ult,ef,vin; void*h; u32 olam,ocab,ovid; u8*fijo,*lam,*cab;
   int wok,n,sel,todos,cua,vista,tick,ent,ley; void*wh; FICHA*f; u8*buf; u32 mayor; u32 bits[8]; u32 of[NV+1]; u16 pal[256];
-  int tok,cat,ucat,pos[6],de,nieve,mant,cuenta,yendo; void*th; u32 trec,tn[6],tp[6]; u8*foto; u32 az;
+  int tok,cat,ucat,pos[6],de,nieve,mant,cuenta,yendo; void*th; u32 trec,tfoto,tn[6],tp[6]; u8*foto; u32 az;
   int ajok; u8 aj[4]; int hm,parte,sal0,tienda,luego,quieto;
   int nada; int ec,ev,et,em,op; u32 vm[2]; int vf,vc; u8*tod; const u8*p; u32 tl,tt,m0,mx,ms; int mn,lento; void *mapcache;
 } EW;
@@ -281,9 +281,13 @@ static NI void busca(void){
 }
 // ------------------------------------------------------------ SALTOS (la tele)
 #define NC(c) ((int)W->tn[c])
-static NI void tcarga(void){
-  u32 c[15]; W->tok=-1; W->th=abre(DIR "tele.bin",RB); if(!W->th||lee(c,1,60,W->th)!=60||c[0]!=0x56543450) return;   // 'P4TV'
-  int i; W->trec=c[1]; if(W->trec>40000) return; for(i=0;i<6;i++){ W->tn[i]=c[2+i]; W->tp[i]=c[8+i]; } W->foto=pide(W->trec); if(W->foto) W->tok=1;
+#define LISTA 932352u    // la lista de destinos va al final de abajo.bin (ver preparador/unificado/saltos.py)
+static NI void tcarga(void){ // tn, tp: lista propia; las fotos de tele.bin son opcionales y solo se usan si coinciden
+  u32 c[15],t[15]; int i; W->tok=-1; if(salta(W->h,LISTA,0)||lee(c,1,60,W->h)!=60||c[0]!=0x56543450||c[1]!=128) return;
+  for(i=0;i<6;i++){ W->tn[i]=c[2+i]; W->tp[i]=LISTA+c[8+i]; }
+  W->trec=0; W->th=abre(DIR "tele.bin",RB);
+  if(W->th){ int va=lee(t,1,60,W->th)==60&&t[0]==0x56543450&&t[1]>640&&t[1]<=40000; for(i=0;va&&i<6;i++) if(t[2+i]!=c[2+i]) va=0; if(va){ W->trec=t[1]; W->tfoto=t[8]; } else { cierra(W->th); W->th=0; } }
+  W->foto=pide(W->trec?W->trec:128); if(!W->foto&&W->trec){ cierra(W->th); W->th=0; W->trec=0; W->foto=pide(128); } if(W->foto) W->tok=1;
 }
 #define VID ((const u16*)(W->fijo+W->ovid))      // x0, columnas, pixeles; luego (abajo,cuantos) por columna
 static NI void pinta_tele(int nieve){
@@ -291,6 +295,7 @@ static NI void pinta_tele(int nieve){
   if(nieve) for(i=0;i<208;i++){ r=r*1103515245+12345; raya[i]=(r>>16&3)+((r>>24&15)==0?1:0); }
   for(i=0;i<v[1];i++,t+=2){ u16*d=COL(v[0]+i)+t[0]; int n=t[1];
     if(nieve) for(k=0;k<n;k++){ if(!(k&3)) r=r*1103515245+12345; int q=(r>>(16+(k&3)*3)&3)+raya[t[0]+k]; d[k]=G[q>7?7:q]; }
+    else if(!W->trec) for(k=0;k<n;k++) d[k]=(k+i)%12<2?C5(34,31,26):C5(22,20,17);
     else { for(k=0;k<n;k++) d[k]=p[o[k]]; o+=n; } }
   W->az=r;
 }
@@ -301,11 +306,13 @@ static NI void letrero(void){ // nombre del destino, contador y aguja
   sprintf_(b,T_DD,W->pos[c]+1,n); texto(ME,46,235,BL,b,1);
 }
 static NI void saltos(void){
-  if(!W->tok) tcarga(); if(W->tok<0){ aviso("FALTA TELE.BIN","Copia tele.bin en la carpeta Persona4Port de la SD."); return; }
+  if(!W->tok) tcarga(); if(W->tok<0){ aviso("ABAJO.BIN ES VIEJO","Vuelve a usar el instalador nuevo del port."); return; }
   if(!trae_lam(SAL+W->cat)) return; resta(0,320,32,240); if(W->de!=(W->cat<<16|W->pos[W->cat])) W->nieve=6; pinta_tele(W->nieve>0||W->yendo); letrero();
 }
 static NI void sintoniza(int p){ int c=W->cat,n=NC(c); if(n<1) return; if(p<0) p=n-1; if(p>=n) p=0; if(p==W->pos[c]) return; W->pos[c]=p; W->nieve=6; letrero(); saca(0,320); }
-static NI int trae_dest(void){ int c=W->cat,p=W->pos[c]; W->nieve=0; if(W->de==(c<<16|p)) return 1; W->de=-1; if(salta(W->th,W->tp[c]+p*W->trec,0)||lee(W->foto,1,W->trec,W->th)!=W->trec) return 0; W->de=c<<16|p; return 1; }
+static NI int trae_dest(void){ int c=W->cat,p=W->pos[c]; W->nieve=0; if(W->de==(c<<16|p)) return 1; W->de=-1; if(salta(W->h,W->tp[c]+p*128,0)||lee(W->foto,1,128,W->h)!=128) return 0;
+  if(W->trec){ int i,k=p; for(i=0;i<c;i++) k+=NC(i); if(salta(W->th,W->tfoto+k*W->trec+128,0)||lee(W->foto+128,1,W->trec-128,W->th)!=W->trec-128) return 0; }
+  W->de=c<<16|p; return 1; }
 static NI void tpaso(void){ // cada cuadro en la pagina de los saltos
   u16 t[4]; int c=W->cat; if(W->tok<=0) return; toque(t);
   if(!(t[0]|t[1])) W->mant=0;
@@ -345,11 +352,11 @@ U int bdibuja(void){ // 1 = pagina dibujada; 0 = faltan los archivos, que dibuje
   W->ult=p; if(!W->ef&&W->parte!=2){ if(W->parte) saca(6,142); else saca(0,320); }
   return 1;
 }
-static const s16 TX[4]={0,86,202,320};
+static const s16 TX[5]={0,62,136,224,320};
 U int btoca(int x,int y){ // toque nuevo; 1 = atendido
   int i,p; if(W->listo<=0) return 0; if(TOCANDO) return 1; p=pagina();
-  if(y<32){ for(i=0;i<2&&x>=TX[i+1];i++);
-    int t=i; W->cat=-1;   // 0 HOY o MAPA, 1 WIKI, 2 AJUSTES (sin pestana de saltos)
+  if(y<32){ for(i=0;i<3&&x>=TX[i+1];i++);
+    int t=i==0?0:i==3?2:1; if(i==2&&W->cat<0) W->cat=W->ucat; if(i!=2&&W->cat>=0){ W->ucat=W->cat; W->cat=-1; }   // 0 HOY o MAPA, 1 WIKI o SALTOS, 2 AJUSTES
     TAB=t; if(pagina()!=p){ REDIB=1; bip(0); W->mant=0; } return 1; }
   if(p==HOY&&y>=166){ i=(y>=204?11:0)+(x-2)/29; if(x>=2&&i<21&&i!=W->vin){ W->vin=i; REDIB=1; bip(0); } return 1; }
   if(p==AJU){ i=(y-34)/45; if(y>=34&&i<4){ if(i<3) I(DIRA[i])=!I(DIRA[i]); else W->aj[3]=!W->aj[3]; guarda_aj(); REDIB=1; bip(1); } return 1; }

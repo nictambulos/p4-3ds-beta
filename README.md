@@ -49,17 +49,34 @@ Antes de cambiar nada copia tus partidas y ajustes en
 actualiza. Si la carpeta `save` está vacía y hay una copia, la devuelve. No
 borres `3ds/Persona4Port/save`: ahí están tus partidas.
 
+> **IMPORTANTE:** si actualizas el repositorio para actualizar el juego,
+> **descarga y ejecuta también otra vez el instalador nuevo**. El juego va
+> dentro del instalador: un instalador viejo pone el juego viejo.
+
 - **Sonido y cinemáticas:** ejecuta DSP1 una vez en la consola. Sin
   `dspfirm.cdc` la cinemática de apertura puede quedarse parada.
 - **Diálogos en español:** si eliges *Español*, el instalador también traduce
   los diálogos sobre los textos de tu ISO. Traducción hecha con IA: puede tener
   errores.
-- La pestaña de saltos se ha quitado.
+- **Pestaña SALTOS:** en la pantalla de abajo puedes ir directo a peleas, mapas,
+  escenas, mazmorras, lugares y videos. Guarda antes: saltar cambia tu partida
+  en curso.
+
+- **Pelea nueva:** A ataca, B defiende, X Persona, Y objetos, R cambia de
+  Persona, L analiza, SELECT huye, START ataca en automático e izquierda abre
+  las tácticas. En la lista de habilidades, L y R cambian de Persona.
 
 **English:** run the installer, pick your US ISO, your SD card and *English*.
 Videos, the 3D Persona wiki and the bottom screen are generated from your ISO.
 To update, download the new installer and pick only the SD card: no ISO needed,
 and your saves are backed up first.
+
+New battle buttons: A attack, B guard, X Persona, Y items, R switch Persona,
+L analysis, SELECT escape, START rush, left tactics.
+
+> **IMPORTANT:** if you update the repo to update the game, **download and run
+> the new installer again** too. The game is inside the installer: an old
+> installer puts the old game on your SD.
 
 Otros archivos: [acceso directo HOME](P4.cia) · [Android](P4SD.apk) (solo
 prepara los datos, sin cinemáticas ni Wiki) · [versiones anteriores y
@@ -67,6 +84,14 @@ preparador antiguo](preparador/english/README.md). El código del instalador est
 en `preparador/unificado/`. La ISO y los CVM no se distribuyen aquí.
 
 ## La pantalla inferior
+
+## Pelea nueva
+
+Capturas del port en emulador, con la versión en español.
+
+| Menú | Habilidades | Objetivo |
+| --- | --- | --- |
+| ![Menú de pelea](docs/pelea-menu.png) | ![Lista de habilidades](docs/pelea-habilidades.png) | ![Marca sobre el enemigo](docs/pelea-objetivo.png) |
 
 ### Izanagi en la enciclopedia
 
