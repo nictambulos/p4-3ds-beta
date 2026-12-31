@@ -207,11 +207,14 @@ static int prepara1(const C*iso,const C*sd){
 }
 #define AV1 "IMPORTANTE: si actualizas el repositorio para actualizar el juego, descarga y ejecuta otra vez el instalador nuevo. El instalador viejo pone el juego viejo."
 #define AV2 "IMPORTANT: if you update the repo to update the game, download and run the new installer again. An old installer installs the old game."
+// Aviso final: el juego no sale en el menu HOME hasta instalar P4.cia con FBI
+#define FBI_ES "PARA QUE SALGA EL ICONO en el men\xc3\xba HOME (solo la primera vez): copia P4.cia a la SD, exp\xc3\xbalsala con seguridad y en la 3DS abre FBI > SD > P4.cia > Install CIA."
+#define FBI_EN "TO GET THE ICON on the HOME Menu (first time only): copy P4.cia to the SD card, eject it safely, then on the 3DS open FBI > SD > P4.cia > Install CIA."
 static int prepara(const C*iso,const C*sd){ di(AV1); di(AV2); C car[RUTA],r[RUTA]; r[0]=0; dondecar(car,sd); int ya=existe(car);
     if(ya){ di("Guardando una copia de tus partidas..."); if(!guarda(car,r)){ di("ERROR: no pude copiar tus partidas, as\xc3\xad que no he cambiado el juego. Mira si queda sitio en la SD."); return 2; } }
     int e=prepara1(iso,sd); if(FB){ fclose(FB); FB=0; }
     if(r[0]&&mios(r,car,1)<0&&(mios(r,car,0)<0)){ di("ERROR: revisa tus partidas; la copia buena est\xc3\xa1 en 3ds/Persona4Port/partidas_copia."); return 2; }
-    if(!e) di(ya?"LISTO: juego actualizado en %s y partidas intactas. Expulsa la SD con seguridad y abre Persona4Port en la 3DS. RECUERDA: cada vez que actualices el repositorio, descarga y ejecuta otra vez el instalador nuevo.":"LISTO: juego instalado en %s. Expulsa la SD con seguridad y abre Persona4Port en la 3DS. RECUERDA: cada vez que actualices el repositorio, descarga y ejecuta otra vez el instalador nuevo.",ingles?"English":"espa\xc3\xb1ol"); return e; }
+    if(!e) di("%s\n\n%s\n\n%s",ingles?(ya?"DONE: game updated, saves untouched.":"DONE: game installed."):(ya?"LISTO: juego actualizado en espa\xc3\xb1ol y partidas intactas.":"LISTO: juego instalado en espa\xc3\xb1ol."),ingles?FBI_EN:FBI_ES,ingles?AV2:AV1); return e; }
 #ifndef _WIN32
 static void avance(int m){ static int u=-1; if(m/10!=u){ u=m/10; printf("\r%3d%%",u); fflush(stdout); } }
 static void di(const char*f,...){ va_list v; va_start(v,f); printf("\r"); vprintf(f,v); printf("\n"); va_end(v); fflush(stdout); }
@@ -241,7 +244,7 @@ int WINAPI wWinMain(HINSTANCE hi,HINSTANCE q,PWSTR cl,int mo){
     int n; C**a=CommandLineToArgvW(GetCommandLineW(),&n); if(n>=3){ consola=1; ingles=!wcscmp(a[n-1],L"en"); if(!ingles&&wcscmp(a[n-1],L"es")){ di("Falta el idioma al final: es o en"); return 2; } return prepara(n>3?a[1]:0,a[n-2]); }
     CoInitialize(0); INITCOMMONCONTROLSEX ic={sizeof ic,ICC_PROGRESS_CLASS}; InitCommonControlsEx(&ic);
     WNDCLASSW w={0}; w.lpfnWndProc=pv; w.hInstance=hi; w.lpszClassName=L"P4P"; w.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1); w.hCursor=LoadCursorW(0,(LPCWSTR)IDC_ARROW); RegisterClassW(&w);
-    RECT r={0,0,560,330}; AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),0); V=CreateWindowExW(0,L"P4P",L"Persona 4 para 3DS (beta): preparar la SD",WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,0,0,hi,0);
+    RECT r={0,0,560,396}; AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),0); V=CreateWindowExW(0,L"P4P",L"Persona 4 para 3DS (beta): preparar la SD",WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,0,0,hi,0);
     const C*L[2]={L"1. Tu ISO de Persona 4 de PS2, versi\x00f3n americana (para actualizar no hace falta)",L"2. La tarjeta SD de la 3DS"};
     for(int i=0;i<2;i++){ mk(L"STATIC",L[i],0,16,14+54*i,528,18,0); E[i]=mk(L"EDIT",L"",WS_BORDER|ES_READONLY|ES_AUTOHSCROLL,16,33+54*i,430,23,0); Bs[i]=mk(L"BUTTON",L"Elegir...",WS_TABSTOP,454,32+54*i,90,25,10+i); }
     mk(L"STATIC",L"3. Idioma / Language",0,16,122,528,18,0); Cb=mk(L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_TABSTOP,16,141,200,100,30);
