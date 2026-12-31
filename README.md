@@ -38,6 +38,23 @@ El instalador saca todo de **tu** ISO y lo deja en `3ds/Persona4Port`:
 Si se corta, vuelve a abrirlo: aprovecha lo que ya estaba hecho. Para cambiar
 de idioma, repítelo con el otro. Guarda una copia `.bak` del programa anterior.
 
+### ⚠️ Falta un paso: instalar el icono con FBI
+
+El juego **no aparece solo en el menú HOME**. La primera vez hay que instalar
+su icono, `P4.cia`:
+
+1. Descarga [P4.cia](P4.cia) y cópialo a la tarjeta SD.
+2. Pon la SD en la 3DS y abre **FBI**.
+3. Entra en **SD**, elige **P4.cia** y pulsa **Install CIA**.
+4. Vuelve al menú HOME y abre **Persona 4 (beta)**.
+
+Sin copiar nada: en FBI, **Remote Install → Scan QR Code** y escanea
+[este QR](docs/qr_instalar.png) (la consola necesita wifi).
+
+`P4.cia` es solo el icono: el juego lo pone el instalador, así que hacen falta
+los dos. Necesitas una 3DS con Luma3DS y el Homebrew Launcher. Al actualizar el
+juego no hace falta repetir este paso.
+
 ### Actualizar sin perder partidas
 
 ¿Ya lo tienes instalado? Descarga el instalador nuevo, elige **solo la SD** y el
@@ -70,6 +87,12 @@ borres `3ds/Persona4Port/save`: ahí están tus partidas.
 Videos, the 3D Persona wiki and the bottom screen are generated from your ISO.
 To update, download the new installer and pick only the SD card: no ISO needed,
 and your saves are backed up first.
+
+**⚠️ One more step: install the icon with FBI (first time only).** Download
+[P4.cia](P4.cia), copy it to the SD card, open **FBI** on the 3DS, go to **SD →
+P4.cia → Install CIA**, then open **Persona 4 (beta)** from the HOME Menu. Or
+scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
+the icon: you still need to run the installer.
 
 New battle buttons: A attack, B guard, X Persona, Y items, R switch Persona,
 L analysis, SELECT escape, START rush, left tactics.
@@ -122,7 +145,7 @@ pueden aparecer en español.
 
 Las pruebas del preparador incluyen archivos corruptos del mismo tamaño,
 paquetes inválidos y restauración. La beta puede colgarse en escenas cargadas.
-Pesca, avisos de combate y algunos efectos gráficos siguen pendientes de
+La pesca solo se ha probado en emulador. Avisos de combate y algunos efectos gráficos siguen pendientes de
 pruebas. La revisión inglesa 3 corrige etiquetas y biografías y reduce redibujados del mapa inferior. Falta validar una partida completa y medir el rendimiento en una Old 3DS real. Los vídeos se convierten desde tu ISO. No se garantiza una partida completa sin fallos.
 
 ## Sonido y acceso directo
