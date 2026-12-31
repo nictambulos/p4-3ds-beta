@@ -68,6 +68,14 @@ en `preparador/unificado/`. La ISO y los CVM no se distribuyen aquí.
 
 ## La pantalla inferior
 
+## Pelea nueva (próxima actualización)
+
+Capturas del port en emulador, con la versión en español.
+
+| Menú | Habilidades | Objetivo |
+| --- | --- | --- |
+| ![Menú de pelea](docs/pelea-menu.png) | ![Lista de habilidades](docs/pelea-habilidades.png) | ![Marca sobre el enemigo](docs/pelea-objetivo.png) |
+
 ### Izanagi en la enciclopedia
 
 ![Fotograma renderizado de Izanagi en la Wiki](docs/izanagi-wiki-render.png)
