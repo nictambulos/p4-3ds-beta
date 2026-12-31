@@ -46,14 +46,14 @@ de idioma, repítelo con el otro. Guarda una copia `.bak` del programa anterior.
 ### ⚠️ Falta un paso: instalar el icono con FBI
 
 El juego **no aparece solo en el menú HOME**. La primera vez hay que instalar
-su icono, `P4.cia`:
+su icono, `P4.cia`. **El instalador ya lo deja copiado en la SD:**
 
-1. Descarga [P4.cia](P4.cia) y cópialo a la tarjeta SD.
+1. Expulsa la SD con seguridad.
 2. Pon la SD en la 3DS y abre **FBI**.
 3. Entra en **SD**, elige **P4.cia** y pulsa **Install CIA**.
 4. Vuelve al menú HOME y abre **Persona 4 (beta)**.
 
-Sin copiar nada: en FBI, **Remote Install → Scan QR Code** y escanea
+Si no lo ves en la SD, descarga [P4.cia](P4.cia) y cópialo tú, o en FBI usa **Remote Install → Scan QR Code** con
 [este QR](docs/qr_instalar.png) (la consola necesita wifi).
 
 `P4.cia` es solo el icono: el juego lo pone el instalador, así que hacen falta
@@ -93,8 +93,8 @@ Videos, the 3D Persona wiki and the bottom screen are generated from your ISO.
 To update, download the new installer and pick only the SD card: no ISO needed,
 and your saves are backed up first.
 
-**⚠️ One more step: install the icon with FBI (first time only).** Download
-[P4.cia](P4.cia), copy it to the SD card, open **FBI** on the 3DS, go to **SD →
+**⚠️ One more step: install the icon with FBI (first time only).** The
+installer already copies [P4.cia](P4.cia) to the SD card. Open **FBI** on the 3DS, go to **SD →
 P4.cia → Install CIA**, then open **Persona 4 (beta)** from the HOME Menu. Or
 scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
 the icon: you still need to run the installer.

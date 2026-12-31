@@ -91,6 +91,7 @@ static int copia(FILE*f,I64 pos,I64 n,const C*car,const C*nom,const char*vis){
 static uint8_t*lee(const C*p,uint32_t*n){ FILE*f=abre(p,"rb"); if(!f) return 0; salta(f,0,SEEK_END); I64 t=donde(f); uint8_t*b=0; if(t>0&&t<(64<<20)&&(b=malloc(t))){ salta(f,0,SEEK_SET); if(fread(b,1,t,f)!=(size_t)t){ free(b); b=0; } *n=t; } fclose(f); return b; }
 static int graba(const C*car,const C*nom,const C*tmpn,const uint8_t*b,uint32_t n){ C a[RUTA],z[RUTA]; junta(a,RUTA,car,tmpn); junta(z,RUTA,car,nom); FILE*f=abre(a,"wb"); if(!f) return 0; int ok=fwrite(b,1,n,f)==n; if(ok) aldisco(f); if(fclose(f)) ok=0; uint32_t m=0; uint8_t*r=ok?lee(a,&m):0; ok=r&&m==n&&!memcmp(r,b,n); free(r); if(ok) ok=!mueve(a,z); if(!ok) borra(a); return ok; }
 // 1 = programa puesto; 0 = falta; -1 = no es el que toca
+static int ciaok; // P4.cia quedo en la raiz de la SD
 #include "video.c"
 #include "wiki.c"
 __asm__(".data\n.globl p4_datos\np4_datos:\n.incbin \"datos.z\"\n.text\n"); extern const uint8_t p4_datos[];
@@ -98,7 +99,7 @@ __asm__(".data\n.globl p4_datos\np4_datos:\n.incbin \"datos.z\"\n.text\n"); exte
 typedef struct{ const uint8_t*p; uint32_t b; int n; } Bi; static int bi(Bi*s,int k){ while(s->n<k){ s->b|=(uint32_t)*s->p++<<s->n; s->n+=8; } int v=s->b&((1u<<k)-1); s->b>>=k; s->n-=k; return v; }
 typedef struct{ uint16_t c[16],s[288]; } Huf; static void huf(Huf*h,const uint8_t*l,int n){ uint16_t o[16]; memset(h->c,0,32); for(int i=0;i<n;i++) h->c[l[i]]++; h->c[0]=0; o[1]=0; for(int i=1;i<15;i++) o[i+1]=o[i]+h->c[i]; for(int i=0;i<n;i++) if(l[i]) h->s[o[l[i]]++]=i; }
 static int sim(Bi*s,Huf*h){ int c=0,f=0,x=0; for(int l=1;l<16;l++){ c|=bi(s,1); int n=h->c[l]; if(c-n<f) return h->s[x+c-f]; x+=n; f=(f+n)<<1; c<<=1; } return 256; }
-static uint8_t*saca1(int k,uint32_t*tam){ const uint8_t*c=p4_datos,*p=c+56; for(int i=0;i<k;i++) p+=l4(c+8*i+4); uint32_t n=*tam=l4(c+8*k),o=0; uint8_t*d=malloc(n+300); Bi s={p,0,0}; int fin; if(!d) return 0;
+static uint8_t*saca1(int k,uint32_t*tam){ const uint8_t*c=p4_datos,*p=c+64; for(int i=0;i<k;i++) p+=l4(c+8*i+4); uint32_t n=*tam=l4(c+8*k),o=0; uint8_t*d=malloc(n+300); Bi s={p,0,0}; int fin; if(!d) return 0;
     static const uint16_t LB[]={3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258},DB[]={1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577}; static const uint8_t LE[]={0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0},DE[]={0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13},OR[]={16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
     do{ fin=bi(&s,1); int t=bi(&s,2); if(!t){ s.p-=s.n/8; s.b=s.n=0; int m=s.p[0]|s.p[1]<<8; memcpy(d+o,s.p+4,m); s.p+=4+m; o+=m; continue; } uint8_t l[320]={0}; Huf A,B; if(t==1){ for(int i=0;i<288;i++) l[i]=i<144?8:i<256?9:i<280?7:8; huf(&A,l,288); memset(l,5,30); huf(&B,l,30); }
         else{ int a=bi(&s,5)+257,b=bi(&s,5)+1,e=bi(&s,4)+4; for(int i=0;i<e;i++) l[OR[i]]=bi(&s,3); huf(&A,l,19); for(int i=0;i<a+b;){ int x=sim(&s,&A); if(x<16) l[i++]=x; else{ int v=x==16?l[i-1]:0,r=x==16?3+bi(&s,2):x==17?3+bi(&s,3):11+bi(&s,7); while(r--&&i<320) l[i++]=v; } } uint8_t m[32]={0}; memcpy(m,l+a,b); huf(&A,l,a); huf(&B,m,b); }
@@ -129,6 +130,8 @@ static int guion(FILE*f,const C*car){ // e2.bin = trozos de DATA y BTL de la ISO
     while(ok&&q+12<=n){ uint32_t m=l4(g+q),l=l4(g+q+4),p=l4(g+q+8),c=l>>28; l&=0xfffffff; q+=12; if(q+m>n||(I64)o+m+l>N||c>1){ ok=0; break; } memcpy(d+o,g+q,m); q+=m; o+=m; if(l){ FILE*h=c&&FB?FB:f; if(salta(h,A[c].pos+p,SEEK_SET)||fread(d+o,1,l,h)!=l) ok=0; o+=l; } }
     ok=ok&&o==N&&crc(0,d,N)==0x18f66396; if(ok){ C a[RUTA]; uint32_t m=0; junta(a,RUTA,car,T("e2.bin")); uint8_t*v=lee(a,&m); if(!(v&&m==N&&!memcmp(v,d,N))) ok=graba(car,T("e2.bin"),T("Persona4Port.tmp"),d,N); free(v); } free(d); free(g); return ok;
 }
+// deja P4.cia (el icono) en la raiz de la SD; si no se puede, el juego sirve igual y se avisa
+static void icono(const C*sd){ C a[RUTA]; uint32_t m=0,n=0; uint8_t*b=saca(7,&n),*o; ciaok=0; if(!b) return; junta(a,RUTA,sd,T("P4.cia")); o=lee(a,&m); ciaok=(o&&m==n&&!memcmp(o,b,n))||graba(sd,T("P4.cia"),T("P4cia.tmp"),b,n); free(o); free(b); }
 static int programa(const C*car){ return pon(car,T("abajo.bin"),T("abajo_anterior.bak"),2+ingles)&&pon(car,T("Persona4Port.3dsx"),T("Persona4Port_anterior.bak"),ingles)?1:-1; }
 // --- partidas: copia comprobada antes de tocar nada ---
 #include <time.h>
@@ -202,19 +205,21 @@ static int prepara1(const C*iso,const C*sd){
     if(!ingles){ di("Traduciendo los di\xc3\xa1logos al espa\xc3\xb1ol..."); if(!guion(f,car)) di("Aviso: no pude traducir los di\xc3\xa1logos (los textos de esta ISO son distintos); saldr\xc3\xa1n en ingl\xc3\xa9s."); }
     free(lam); fclose(f); if(raro) di("Aviso: alg\xc3\xban archivo no mide lo mismo que el m\xc3\xado; puede que tu ISO est\xc3\xa9 modificada.");
     int r=programa(car); avance(1000);
-    if(r==1){ graba(car,T("idioma.txt"),T("Persona4Port.tmp"),(const uint8_t*)(ingles?"en":"es"),2); return 0; }
+    if(r==1){ graba(car,T("idioma.txt"),T("Persona4Port.tmp"),(const uint8_t*)(ingles?"en":"es"),2); icono(sd); return 0; }
     di("ERROR: no pude grabar el juego en la SD."); return 2;
 }
 #define AV1 "IMPORTANTE: si actualizas el repositorio para actualizar el juego, descarga y ejecuta otra vez el instalador nuevo. El instalador viejo pone el juego viejo."
 #define AV2 "IMPORTANT: if you update the repo to update the game, download and run the new installer again. An old installer installs the old game."
 // Aviso final: el juego no sale en el menu HOME hasta instalar P4.cia con FBI
-#define FBI_ES "PARA QUE SALGA EL ICONO en el men\xc3\xba HOME (solo la primera vez): copia P4.cia a la SD, exp\xc3\xbalsala con seguridad y en la 3DS abre FBI > SD > P4.cia > Install CIA."
-#define FBI_EN "TO GET THE ICON on the HOME Menu (first time only): copy P4.cia to the SD card, eject it safely, then on the 3DS open FBI > SD > P4.cia > Install CIA."
+#define FBI_ES "PARA QUE SALGA EL ICONO en el men\xc3\xba HOME (solo la primera vez): P4.cia ya est\xc3\xa1 en la SD. Exp\xc3\xbalsala con seguridad y en la 3DS abre FBI > SD > P4.cia > Install CIA."
+#define FBI_EN "TO GET THE ICON on the HOME Menu (first time only): P4.cia is already on the SD card. Eject it safely, then on the 3DS open FBI > SD > P4.cia > Install CIA."
+#define NO_ES "Aviso: no pude copiar P4.cia a la SD. Desc\xc3\xa1rgalo del repositorio, c\xc3\xb3pialo t\xc3\xba y en la 3DS abre FBI > SD > P4.cia > Install CIA (solo la primera vez)."
+#define NO_EN "Warning: could not copy P4.cia to the SD card. Download it from the repo, copy it yourself, then on the 3DS open FBI > SD > P4.cia > Install CIA (first time only)."
 static int prepara(const C*iso,const C*sd){ di(AV1); di(AV2); C car[RUTA],r[RUTA]; r[0]=0; dondecar(car,sd); int ya=existe(car);
     if(ya){ di("Guardando una copia de tus partidas..."); if(!guarda(car,r)){ di("ERROR: no pude copiar tus partidas, as\xc3\xad que no he cambiado el juego. Mira si queda sitio en la SD."); return 2; } }
     int e=prepara1(iso,sd); if(FB){ fclose(FB); FB=0; }
     if(r[0]&&mios(r,car,1)<0&&(mios(r,car,0)<0)){ di("ERROR: revisa tus partidas; la copia buena est\xc3\xa1 en 3ds/Persona4Port/partidas_copia."); return 2; }
-    if(!e) di("%s\n\n%s\n\n%s",ingles?(ya?"DONE: game updated, saves untouched.":"DONE: game installed."):(ya?"LISTO: juego actualizado en espa\xc3\xb1ol y partidas intactas.":"LISTO: juego instalado en espa\xc3\xb1ol."),ingles?FBI_EN:FBI_ES,ingles?AV2:AV1); return e; }
+    if(!e) di("%s\n\n%s\n\n%s",ingles?(ya?"DONE: game updated, saves untouched.":"DONE: game installed."):(ya?"LISTO: juego actualizado en espa\xc3\xb1ol y partidas intactas.":"LISTO: juego instalado en espa\xc3\xb1ol."),ciaok?(ingles?FBI_EN:FBI_ES):(ingles?NO_EN:NO_ES),ingles?AV2:AV1); return e; }
 #ifndef _WIN32
 static void avance(int m){ static int u=-1; if(m/10!=u){ u=m/10; printf("\r%3d%%",u); fflush(stdout); } }
 static void di(const char*f,...){ va_list v; va_start(v,f); printf("\r"); vprintf(f,v); printf("\n"); va_end(v); fflush(stdout); }
