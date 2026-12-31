@@ -205,11 +205,13 @@ static int prepara1(const C*iso,const C*sd){
     if(r==1){ graba(car,T("idioma.txt"),T("Persona4Port.tmp"),(const uint8_t*)(ingles?"en":"es"),2); return 0; }
     di("ERROR: no pude grabar el juego en la SD."); return 2;
 }
-static int prepara(const C*iso,const C*sd){ C car[RUTA],r[RUTA]; r[0]=0; dondecar(car,sd); int ya=existe(car);
+#define AV1 "IMPORTANTE: si actualizas el repositorio para actualizar el juego, descarga y ejecuta otra vez el instalador nuevo. El instalador viejo pone el juego viejo."
+#define AV2 "IMPORTANT: if you update the repo to update the game, download and run the new installer again. An old installer installs the old game."
+static int prepara(const C*iso,const C*sd){ di(AV1); di(AV2); C car[RUTA],r[RUTA]; r[0]=0; dondecar(car,sd); int ya=existe(car);
     if(ya){ di("Guardando una copia de tus partidas..."); if(!guarda(car,r)){ di("ERROR: no pude copiar tus partidas, as\xc3\xad que no he cambiado el juego. Mira si queda sitio en la SD."); return 2; } }
     int e=prepara1(iso,sd); if(FB){ fclose(FB); FB=0; }
     if(r[0]&&mios(r,car,1)<0&&(mios(r,car,0)<0)){ di("ERROR: revisa tus partidas; la copia buena est\xc3\xa1 en 3ds/Persona4Port/partidas_copia."); return 2; }
-    if(!e) di(ya?"LISTO: juego actualizado en %s y partidas intactas. Expulsa la SD con seguridad y abre Persona4Port en la 3DS.":"LISTO: juego instalado en %s. Expulsa la SD con seguridad y abre Persona4Port en la 3DS.",ingles?"English":"espa\xc3\xb1ol"); return e; }
+    if(!e) di(ya?"LISTO: juego actualizado en %s y partidas intactas. Expulsa la SD con seguridad y abre Persona4Port en la 3DS. RECUERDA: cada vez que actualices el repositorio, descarga y ejecuta otra vez el instalador nuevo.":"LISTO: juego instalado en %s. Expulsa la SD con seguridad y abre Persona4Port en la 3DS. RECUERDA: cada vez que actualices el repositorio, descarga y ejecuta otra vez el instalador nuevo.",ingles?"English":"espa\xc3\xb1ol"); return e; }
 #ifndef _WIN32
 static void avance(int m){ static int u=-1; if(m/10!=u){ u=m/10; printf("\r%3d%%",u); fflush(stdout); } }
 static void di(const char*f,...){ va_list v; va_start(v,f); printf("\r"); vprintf(f,v); printf("\n"); va_end(v); fflush(stdout); }
@@ -245,7 +247,7 @@ int WINAPI wWinMain(HINSTANCE hi,HINSTANCE q,PWSTR cl,int mo){
     mk(L"STATIC",L"3. Idioma / Language",0,16,122,528,18,0); Cb=mk(L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_TABSTOP,16,141,200,100,30);
     SendMessageW(Cb,CB_ADDSTRING,0,(LPARAM)L"Espa\x00f1ol"); SendMessageW(Cb,CB_ADDSTRING,0,(LPARAM)L"English"); SendMessageW(Cb,CB_SETCURSEL,0,0);
     Bt=mk(L"BUTTON",L"Instalar o actualizar",WS_TABSTOP|BS_DEFPUSHBUTTON,16,184,528,34,20); Pr=mk(PROGRESS_CLASSW,L"",0,16,228,528,18,0); SendMessageW(Pr,PBM_SETRANGE32,0,1000);
-    Tx=mk(L"STATIC",L"Port no oficial hecho con IA (Claude). Este programa no lleva el juego: solo ordena los archivos de tu propia copia. Antes de cambiar nada guarda una copia de tus partidas.",0,16,256,528,64,0);
+    Tx=mk(L"STATIC",L"Port no oficial hecho con IA (Claude). Este programa no lleva el juego: solo ordena los archivos de tu propia copia. Antes de cambiar nada guarda una copia de tus partidas.\n\nIMPORTANTE: si actualizas el repositorio para actualizar el juego, descarga y ejecuta otra vez el instalador nuevo.\nIMPORTANT: if you update the repo to update the game, download and run the new installer again.",0,16,256,528,124,0);
     ShowWindow(V,mo); MSG m; while(GetMessageW(&m,0,0,0)>0) if(!IsDialogMessageW(V,&m)){ TranslateMessage(&m); DispatchMessageW(&m); } return 0;
 }
 #endif
