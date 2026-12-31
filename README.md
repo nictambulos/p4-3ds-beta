@@ -35,6 +35,11 @@ El instalador saca todo de **tu** ISO y lo deja en `3ds/Persona4Port`:
 - la Wiki con los 201 Personas girando en 3D en la pantalla de abajo;
 - el port y la pantalla de abajo en el idioma elegido.
 
+**Novedades experimentales (New 3DS):** el juego pide la velocidad alta de la
+consola y, al subir el control 3D, muestra las escenas en 3D estereoscópico
+(solo con el suavizado activado). Comprobado en emulador; falta medirlo en una
+consola real.
+
 Si se corta, vuelve a abrirlo: aprovecha lo que ya estaba hecho. Para cambiar
 de idioma, repítelo con el otro. Guarda una copia `.bak` del programa anterior.
 
