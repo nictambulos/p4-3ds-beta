@@ -23,3 +23,34 @@ __attribute__((section(".s.0"),used)) void doble(u32 pr,int n,int ty,const void*
     alfa(1,4,ref); prof(1,*(const u8*)(0x4af008+8+((t>>17)&3)),15); dibuja(pr,n,ty,ix);
     V(0x93d568-0xb9c)=0;   // que el siguiente dibujo vuelva a poner su estado
 }
+
+// Caras duplicadas (Chie, Yukiko y ~1000 modelos mas): cada triangulo viene dos veces, uno hacia afuera y otro hacia adentro, porque la
+// PS2 esconde los que dan la espalda. El port pintaba los dos en el mismo sitio y la copia de adentro (oscura) tapaba boca y nariz.
+// Se marca UNA vez por pieza si trae copias (2 bits altos de la cantidad) y solo en esas se esconde la cara de atras.
+#ifndef LADO
+#define LADO 2
+#endif
+extern void cara(int);
+static __attribute__((noinline)) int copias(const u32*s,const unsigned short*ix,int n){
+    u32 t[256]; int i,j; const unsigned char*b=(const unsigned char*)s[1]; for(i=0;i<256;i++) t[i]=0;
+    for(i=0;i+2<n;i+=3){ u32 k=0; for(j=0;j<3;j++){ const u32*p=(const u32*)(b+ix[i+j]*16); u32 h=p[0]*0x9E3779B1u^p[1]*0x85EBCA77u^p[2]*0xC2B2AE3Du; h^=h>>15; k+=h*0x27D4EB2Fu; }
+        if(k&&t[k>>24]==k) return 1; t[k>>24]=k; }
+    return 0;
+}
+extern void vacia(void*,u32);
+// el port arma los triangulos sin respetar el sentido de giro: se endereza cada uno con la normal que trae el modelo (3 bytes en +12)
+static __attribute__((noinline)) void orienta(const u32*s,unsigned short*ix,int n){
+    int i,k; for(i=0;i+2<n;i+=3){ const float*a=(const float*)(s[1]+ix[i]*16),*b=(const float*)(s[1]+ix[i+1]*16),*c=(const float*)(s[1]+ix[i+2]*16);
+        float u[3],v[3],d=0; for(k=0;k<3;k++){ u[k]=b[k]-a[k]; v[k]=c[k]-a[k]; }
+        for(k=0;k<3;k++){ int p=k==2?0:k+1,q=p==2?0:p+1; d+=(u[p]*v[q]-u[q]*v[p])*(float)(((const signed char*)a)[12+k]+((const signed char*)b)[12+k]+((const signed char*)c)[12+k]); }
+        if(d<0){ unsigned short t=ix[i+1]; ix[i+1]=ix[i+2]; ix[i+2]=t; } }
+    vacia(ix,n*2);
+}
+__attribute__((section(".s.1"),used)) int pieza(u32 pr,int n,int ty,const void*ix,u32*parte){
+    const u32*s=(const u32*)V(0x93d568-0xb3c); u32 m=(u32)n>>30; n&=0x3fffffff;
+    if(!m){ m=s&&s[1]&&copias(s,(const unsigned short*)ix,n)?2:1; if(m==2) orienta(s,(unsigned short*)ix,n); parte[2]=(u32)n|m<<30; }
+    if(m==2) cara(LADO);
+    doble(pr,n,ty,ix);
+    if(m==2) cara(0);
+    return n;
+}
