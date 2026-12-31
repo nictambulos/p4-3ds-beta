@@ -215,11 +215,14 @@ static int prepara1(const C*iso,const C*sd){
 #define FBI_EN "TO GET THE ICON on the HOME Menu (first time only): P4.cia is already on the SD card. Eject it safely, then on the 3DS open FBI > SD > P4.cia > Install CIA."
 #define NO_ES "Aviso: no pude copiar P4.cia a la SD. Desc\xc3\xa1rgalo del repositorio, c\xc3\xb3pialo t\xc3\xba y en la 3DS abre FBI > SD > P4.cia > Install CIA (solo la primera vez)."
 #define NO_EN "Warning: could not copy P4.cia to the SD card. Download it from the repo, copy it yourself, then on the 3DS open FBI > SD > P4.cia > Install CIA (first time only)."
+// Dudas de quien ya lo tenia
+#define YA_ES "\xc2\xbfYA TIENES EL ICONO en el men\xc3\xba HOME? No hace falta instalar P4.cia otra vez.\n\n\xc2\xbfUSASTE UN INSTALADOR ANTERIOR? Los dos \xc3\xbaltimos antes de este (31/12/2026) llevan el mismo juego; a uno solo le faltaba copiar P4.cia. Si el tuyo es m\xc3\xa1s viejo o no est\xc3\xa1s seguro, actualiza con este."
+#define YA_EN "ALREADY HAVE THE ICON on the HOME Menu? You don't need to install P4.cia again.\n\nUSED AN EARLIER INSTALLER? The last two before this one (31 Dec 2026) have the same game; one just didn't copy P4.cia. If yours is older or you are not sure, update with this one."
 static int prepara(const C*iso,const C*sd){ di(AV1); di(AV2); C car[RUTA],r[RUTA]; r[0]=0; dondecar(car,sd); int ya=existe(car);
     if(ya){ di("Guardando una copia de tus partidas..."); if(!guarda(car,r)){ di("ERROR: no pude copiar tus partidas, as\xc3\xad que no he cambiado el juego. Mira si queda sitio en la SD."); return 2; } }
     int e=prepara1(iso,sd); if(FB){ fclose(FB); FB=0; }
     if(r[0]&&mios(r,car,1)<0&&(mios(r,car,0)<0)){ di("ERROR: revisa tus partidas; la copia buena est\xc3\xa1 en 3ds/Persona4Port/partidas_copia."); return 2; }
-    if(!e) di("%s\n\n%s\n\n%s",ingles?(ya?"DONE: game updated, saves untouched.":"DONE: game installed."):(ya?"LISTO: juego actualizado en espa\xc3\xb1ol y partidas intactas.":"LISTO: juego instalado en espa\xc3\xb1ol."),ciaok?(ingles?FBI_EN:FBI_ES):(ingles?NO_EN:NO_ES),ingles?AV2:AV1); return e; }
+    if(!e) di("%s\n\n%s\n\n%s\n\n%s",ingles?(ya?"DONE: game updated, saves untouched.":"DONE: game installed."):(ya?"LISTO: juego actualizado en espa\xc3\xb1ol y partidas intactas.":"LISTO: juego instalado en espa\xc3\xb1ol."),ciaok?(ingles?FBI_EN:FBI_ES):(ingles?NO_EN:NO_ES),ingles?YA_EN:YA_ES,ingles?AV2:AV1); return e; }
 #ifndef _WIN32
 static void avance(int m){ static int u=-1; if(m/10!=u){ u=m/10; printf("\r%3d%%",u); fflush(stdout); } }
 static void di(const char*f,...){ va_list v; va_start(v,f); printf("\r"); vprintf(f,v); printf("\n"); va_end(v); fflush(stdout); }
@@ -227,8 +230,8 @@ int main(int n,char**a){ const char*l=n>2?a[n-1]:""; int k=!strcmp(l,"en")?1:!st
 #else
 static HWND V,E[3],Bt,Pr,Tx,Bs[3]; static C R[3][RUTA]; static int consola,corre;
 static void avance(int m){ static int u=-1; if(m==u) return; u=m; if(!consola) PostMessageW(Pr,PBM_SETPOS,m,0); }
-static void di(const char*f,...){ char b[700]; C w[700]; va_list v; va_start(v,f); vsnprintf(b,700,f,v); va_end(v);
-    if(consola){ puts(b); fflush(stdout); return; } MultiByteToWideChar(CP_UTF8,0,b,-1,w,700); SendMessageW(Tx,WM_SETTEXT,0,(LPARAM)w); }
+static void di(const char*f,...){ char b[1600]; C w[1600]; va_list v; va_start(v,f); vsnprintf(b,1600,f,v); va_end(v);
+    if(consola){ puts(b); fflush(stdout); return; } MultiByteToWideChar(CP_UTF8,0,b,-1,w,1600); SendMessageW(Tx,WM_SETTEXT,0,(LPARAM)w); }
 static DWORD WINAPI hilo(void*x){ SetThreadExecutionState(ES_CONTINUOUS|ES_SYSTEM_REQUIRED); int r=prepara(R[0],R[1]); SetThreadExecutionState(ES_CONTINUOUS); PostMessageW(V,WM_APP,r,0); return 0; }
 static HWND Cb; static int eligio;
 static void elige(int k){
@@ -249,13 +252,13 @@ int WINAPI wWinMain(HINSTANCE hi,HINSTANCE q,PWSTR cl,int mo){
     int n; C**a=CommandLineToArgvW(GetCommandLineW(),&n); if(n>=3){ consola=1; ingles=!wcscmp(a[n-1],L"en"); if(!ingles&&wcscmp(a[n-1],L"es")){ di("Falta el idioma al final: es o en"); return 2; } return prepara(n>3?a[1]:0,a[n-2]); }
     CoInitialize(0); INITCOMMONCONTROLSEX ic={sizeof ic,ICC_PROGRESS_CLASS}; InitCommonControlsEx(&ic);
     WNDCLASSW w={0}; w.lpfnWndProc=pv; w.hInstance=hi; w.lpszClassName=L"P4P"; w.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1); w.hCursor=LoadCursorW(0,(LPCWSTR)IDC_ARROW); RegisterClassW(&w);
-    RECT r={0,0,560,396}; AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),0); V=CreateWindowExW(0,L"P4P",L"Persona 4 para 3DS (beta): preparar la SD",WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,0,0,hi,0);
+    RECT r={0,0,560,476}; AdjustWindowRect(&r,WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),0); V=CreateWindowExW(0,L"P4P",L"Persona 4 para 3DS (beta): preparar la SD",WS_OVERLAPPEDWINDOW&~(WS_THICKFRAME|WS_MAXIMIZEBOX),CW_USEDEFAULT,CW_USEDEFAULT,r.right-r.left,r.bottom-r.top,0,0,hi,0);
     const C*L[2]={L"1. Tu ISO de Persona 4 de PS2, versi\x00f3n americana (para actualizar no hace falta)",L"2. La tarjeta SD de la 3DS"};
     for(int i=0;i<2;i++){ mk(L"STATIC",L[i],0,16,14+54*i,528,18,0); E[i]=mk(L"EDIT",L"",WS_BORDER|ES_READONLY|ES_AUTOHSCROLL,16,33+54*i,430,23,0); Bs[i]=mk(L"BUTTON",L"Elegir...",WS_TABSTOP,454,32+54*i,90,25,10+i); }
     mk(L"STATIC",L"3. Idioma / Language",0,16,122,528,18,0); Cb=mk(L"COMBOBOX",L"",CBS_DROPDOWNLIST|WS_TABSTOP,16,141,200,100,30);
     SendMessageW(Cb,CB_ADDSTRING,0,(LPARAM)L"Espa\x00f1ol"); SendMessageW(Cb,CB_ADDSTRING,0,(LPARAM)L"English"); SendMessageW(Cb,CB_SETCURSEL,0,0);
     Bt=mk(L"BUTTON",L"Instalar o actualizar",WS_TABSTOP|BS_DEFPUSHBUTTON,16,184,528,34,20); Pr=mk(PROGRESS_CLASSW,L"",0,16,228,528,18,0); SendMessageW(Pr,PBM_SETRANGE32,0,1000);
-    Tx=mk(L"STATIC",L"Port no oficial hecho con IA (Claude). Este programa no lleva el juego: solo ordena los archivos de tu propia copia. Antes de cambiar nada guarda una copia de tus partidas.\n\nIMPORTANTE: si actualizas el repositorio para actualizar el juego, descarga y ejecuta otra vez el instalador nuevo.\nIMPORTANT: if you update the repo to update the game, download and run the new installer again.",0,16,256,528,124,0);
+    Tx=mk(L"STATIC",L"Port no oficial hecho con IA (Claude). Este programa no lleva el juego: solo ordena los archivos de tu propia copia. Antes de cambiar nada guarda una copia de tus partidas.\n\nIMPORTANTE: si actualizas el repositorio para actualizar el juego, descarga y ejecuta otra vez el instalador nuevo.\nIMPORTANT: if you update the repo to update the game, download and run the new installer again.\n\n\x00bfYa tienes el icono en el men\x00fa HOME? No hace falta instalar P4.cia otra vez.\nAlready have the icon on the HOME Menu? No need to install P4.cia again.",0,16,256,528,208,0);
     ShowWindow(V,mo); MSG m; while(GetMessageW(&m,0,0,0)>0) if(!IsDialogMessageW(V,&m)){ TranslateMessage(&m); DispatchMessageW(&m); } return 0;
 }
 #endif

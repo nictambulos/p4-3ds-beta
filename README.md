@@ -60,6 +60,12 @@ Si no lo ves en la SD, descarga [P4.cia](P4.cia) y cópialo tú, o en FBI usa **
 los dos. Necesitas una 3DS con Luma3DS y el Homebrew Launcher. Al actualizar el
 juego no hace falta repetir este paso.
 
+- **¿Ya tienes el icono en el menú HOME?** No hace falta instalar `P4.cia` otra
+  vez.
+- **¿Usaste un instalador anterior?** Los dos últimos antes de este
+  (31/12/2026) llevan el mismo juego; a uno solo le faltaba copiar `P4.cia`. Si
+  el tuyo es más viejo o no estás seguro, descarga el nuevo y actualiza.
+
 ### Actualizar sin perder partidas
 
 ¿Ya lo tienes instalado? Descarga el instalador nuevo, elige **solo la SD** y el
@@ -98,6 +104,11 @@ installer already copies [P4.cia](P4.cia) to the SD card. Open **FBI** on the 3D
 P4.cia → Install CIA**, then open **Persona 4 (beta)** from the HOME Menu. Or
 scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
 the icon: you still need to run the installer.
+
+Already have the icon on the HOME Menu? No need to install `P4.cia` again. Used
+an earlier installer? The last two before this one (31 Dec 2026) have the same
+game; one just didn't copy `P4.cia`. If yours is older or you are not sure,
+download the new one and update.
 
 New battle buttons: A attack, B guard, X Persona, Y items, R switch Persona,
 L analysis, SELECT escape, START rush, left tactics.
