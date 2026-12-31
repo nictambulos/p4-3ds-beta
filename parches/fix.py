@@ -1372,6 +1372,11 @@ ini:
         p.put(0x103de0,f"bl #{NN['plano']}")
     # inicio de pelea: todos entran corriendo hacia el enemigo, como el protagonista
     if 'sinpelea' not in sys.argv: p.put(0x120c48,f"b #{0x121140}")
+    # pesca: la funcion que coloca el corcho (0x19d22c) guarda una posicion de tres numeros en un hueco de dos y el tercero pisa
+    # el r4 de quien la llama: la consola se cerraba siempre al picar el pez. Hueco de 0x10 a 0x18 bytes ('sinpesca' lo quita)
+    if 'sinpesca' not in sys.argv:
+        p.put(0x19d234,'sub sp, sp, #0x18')
+        for a in (0x19d2fc,0x19d34c,0x19d3ac,0x19d3cc): p.put(a,'add sp, sp, #0x18')
     # girar hacia un punto: -180 y +180 grados son la misma direccion, pero el port veia 360 por girar y no terminaba nunca
     # (el primer ataque de la primera pelea, con el enemigo justo enfrente, dejaba el combate esperando para siempre)
     if 'singiro' not in sys.argv:
@@ -1400,7 +1405,7 @@ ini:
     for q,v0,a in((0x5e485c,0x762ce8,0x5e482f),(0x5e4860,0x762cf0,0x5e4844)): assert q not in relocs and struct.unpack_from('<I',p.dat,q-RO)[0]==v0; struct.pack_into('<I',p.dat,q-RO,a)
     # boton circular: correr sin tener que apretar al tope absoluto, tambien en diagonal
     if 'sinpalanca' not in sys.argv:
-        PL=p.modulo('palanca','p.c',defs=('-DNADA=24.f','-DTOPE=92.f'))
+        PL=p.modulo('palanca','p.c',defs=('-DNADA=24.f','-DTOPE=80.f'))
         assert w(0x11091c)==0xe1dd40fe,hex(w(0x11091c)); pl=p.add(f"push {{r0, r1, r2, r3, ip, lr}}\nadd r0, sp, #{24+12}\nmov r1, r5\nbl #{PL['palanca']}\npop {{r0, r1, r2, r3, ip, lr}}\nb #{0x110960}"); p.put(0x11091c,f'b #{pl}')
     # modelos con partes transparentes en mazmorras: color sin profundidad, como la PS2 (las sombras salian recortadas)
     if 'sindoble' not in sys.argv:
