@@ -37,4 +37,7 @@ SEC(".t") void niveles(u8*t,u32*s,u16*base,u32*f){
         }
     }
     *(short*)(t+0x20)=SESGO;
+    // ojos y bocas: 4 dibujos apilados en una textura chica (32x64 y 64x128). Al achicarla se mezclaba el dibujo de al lado
+    // (en Chie y Yukiko, uno gris sin boca). Se usa siempre el tamano completo, como en la PS2.
+    if(f[0x50/4]==2*(f[0x24/4]>>2)&&(f[0x24/4]>>2)<=64) t[0x22]=0;
 }
