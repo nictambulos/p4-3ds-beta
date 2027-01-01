@@ -77,9 +77,12 @@ juego no hace falta repetir este paso.
 
 - **¿Ya tienes el icono en el menú HOME?** No hace falta instalar `P4.cia` otra
   vez.
-- **¿Ya habías descargado el instalador?** El juego cambió el 1 de enero de
-  2027. Si el tuyo es anterior o no estás seguro, descárgalo otra vez y
-  actualiza.
+- **¿Ya habías descargado el instalador?** La versión actual es la **Beta 2.1**.
+  Si no estás seguro de cuál tienes, descárgalo otra vez y actualiza.
+- **Importante si jugaste una versión anterior:** el 14 de abril, al entrar por
+  primera vez en la tele, el juego se saltaba el resto de la escena y te dejaba
+  en casa. Está arreglado en la Beta 2.1. Si te pasó, actualiza y carga una
+  partida **anterior** a entrar en la tele para ver lo que te perdiste.
 
 ### Actualizar sin perder partidas
 
@@ -132,8 +135,13 @@ scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
 the icon: you still need to run the installer.
 
 Already have the icon on the HOME Menu? No need to install `P4.cia` again. Used
-an earlier installer? The game changed on 1 Jan 2027. If yours is older or you
-are not sure, download it again and update.
+an earlier installer? The current version is **Beta 2.1**. If you are not sure
+which one you have, download it again and update.
+
+**Important if you played an older version:** on April 14, the first time you
+enter the TV, the game skipped the rest of the scene and left you at home. Beta
+2.1 fixes it. If it happened to you, update and load a save from **before**
+entering the TV to see what you missed.
 
 **New (1 Jan 2027):** the picture should now fit the screen on Old 2DS (tested
 only in an emulator so far), New 3DS models get more video memory, and the
