@@ -1,5 +1,9 @@
 # Preparador y cambio de idioma
 
+> ⚠️ **Herramienta antigua.** Para jugar o actualizar usa solo el
+> [instalador nuevo](../../README.md#empieza-aquí). / **Old tool.** To play or
+> update, use only the [new installer](../../README.md#english).
+
 El preparador extrae los cuatro CVM de tu propia ISO estadounidense
 (SLUS-21782). El gestor de idiomas instala los archivos de cada versión
 juntos y conserva una copia de lo que reemplaza. No modifica partidas.
