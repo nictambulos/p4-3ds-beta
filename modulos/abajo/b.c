@@ -19,6 +19,7 @@ extern void*lineal(u32); extern u32 lineal_libre(void);
 #define PASOS I(0x940d34)
 #define EST ((int*)0x940cd4)     // [1]dia [2]momento [3]dinero [4]piso+1 [5]casilla [19]id del grupo
 #define SALTO ((volatile int*)0x939088)     // [0]categoria [1]valor [2]espera
+#define SUELTA (!(SALTO[0]==1||(SALTO[0]==4&&SALTO[1]>=3)))   // el salto pedido puede acabar sin decir a donde seguir (ni sitio ni calendario)
 #define CAMPO 0x7d2510
 #define CEL(x,y) ((u8*)(CAMPO+0x54+(((y)*16+(x))<<4)))
 #define C5(r,g,b) ((r)>>3<<11|(g)>>2<<5|(b)>>3)
@@ -48,7 +49,7 @@ typedef struct{
   int wok,n,sel,todos,cua,vista,tick,ent,ley; void*wh; FICHA*f; u8*buf; u32 mayor; u32 bits[8]; u32 of[NV+1]; u16 pal[256];
   int tok,cat,ucat,pos[6],de,nieve,mant,cuenta,yendo; void*th; u32 trec,tfoto,tn[6],tp[6]; u8*foto; u32 az;
   int ajok; u8 aj[4]; int hm,parte,sal0,tienda,luego,quieto;
-  int nada; int ec,ev,et,em,op; u32 vm[2]; int vf,vc; u8*tod; const u8*p; u32 tl,tt,m0,mx,ms; int mn,lento; void *mapcache; int av;
+  int nada; int ec,ev,et,em,op; u32 vm[2]; int vf,vc; u8*tod; const u8*p; u32 tl,tt,m0,mx,ms; int mn,lento; void *mapcache; int av,suelta;
 } EW;
 #define W ((EW*)0x98ed00)
 _Static_assert(sizeof(EW)<0xc00,"EW pisa la tabla de 0x98f980");
@@ -375,7 +376,7 @@ U int btoca(int x,int y){ // toque nuevo; 1 = atendido
     return 1; }
   if(p>=SAL&&p<WIKI){ int c=W->cat; W->cuenta=0; if(W->tok<=0||W->yendo) return 1;
     if(W->av&&!(y>=216&&x>=192)){ W->av=0; W->nieve=4; REDIB=1; bip(0); return 1; }
-    if(y>=216){ if(x>=192){ if(!trae_dest()) return 1; if(!W->av){ W->av=1; W->nieve=0; avisa(); bip(0); return 1; } W->av=0; REDIB=1; SALTO[2]=0; SALTO[1]=((DEST*)W->foto)->val; SALTO[0]=c; W->yendo=1; bip(1); } else if(x>=94){ W->az=W->az*1103515245+12345+CUADRO; sintoniza((W->az>>16)*NC(c)>>16); bip(0); } return 1; }
+    if(y>=216){ if(x>=192){ if(!trae_dest()) return 1; if(!W->av){ W->av=1; W->nieve=0; avisa(); bip(0); return 1; } W->av=0; REDIB=1; SALTO[2]=0; SALTO[1]=((DEST*)W->foto)->val; SALTO[0]=c; W->suelta=SUELTA; W->yendo=1; bip(1); } else if(x>=94){ W->az=W->az*1103515245+12345+CUADRO; sintoniza((W->az>>16)*NC(c)>>16); bip(0); } return 1; }
     if(y>=192&&x>=102){ if(x<126){ W->mant=1; sintoniza(W->pos[c]-1); } else if(x>=298){ W->mant=2; sintoniza(W->pos[c]+1); } else { W->mant=3; } bip(0); return 1; }
     if(x<104){ i=(y-36)*10/296; if(i<0) i=0; if(i<6&&i!=c&&NC(i)>0){ W->cat=i; W->nieve=6; REDIB=1; bip(0); } }
     return 1; }
@@ -420,7 +421,10 @@ static NI void quedan(void){
 }
 #endif
 // una escena suelta que termina no dice a donde seguir: el juego quedaba en negro y no aceptaba mas saltos. Se vuelve a la casa, como hacen los videos
+// Solo si se llego con un salto: en la historia el juego tambien pasa ratos sin secuencia (el video de la tele del 14 de abril) y volver a casa se comia las escenas siguientes
 static NI void vuelve(void){
+  if(SALTO[0]>=0) W->suelta=SUELTA;
+  if(!W->suelta||hay("sdlScheduler")){ W->nada=0; return; }
   u32*t=(u32*)I(0x764298); int*g=t?(int*)t[14]:0;      // gestor de secuencias: [0]cambio pedido [1]actual
   if(!g||g[1]>=0||(g[0]&1)||I(0x940ccc)||CUADRO<300){ W->nada=0; return; }
   if(++W->nada<45) return; W->nada=0;
