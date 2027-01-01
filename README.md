@@ -87,8 +87,12 @@ borres `3ds/Persona4Port/save`: ahí están tus partidas.
   los diálogos sobre los textos de tu ISO. Traducción hecha con IA: puede tener
   errores.
 - **Pestaña SALTOS:** en la pantalla de abajo puedes ir directo a peleas, mapas,
-  escenas, mazmorras, lugares y videos. Guarda antes: saltar cambia tu partida
-  en curso.
+  escenas, mazmorras, lugares y videos. **Saltar cambia la historia:** puedes
+  perderte partes del juego y no hay forma de volver, salvo cargar una partida
+  anterior. Guarda antes en otra ranura. Ahora el juego avisa y pide un segundo
+  toque.
+- **Old 2DS:** la pantalla salía estirada y cortada. En esta versión se dibuja
+  completa; probado solo en emulador, falta confirmarlo en la consola.
 
 - **Pelea nueva:** A ataca, B defiende, X Persona, Y objetos, R cambia de
   Persona, L analiza, SELECT huye, START ataca en automático e izquierda abre
@@ -106,9 +110,13 @@ scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
 the icon: you still need to run the installer.
 
 Already have the icon on the HOME Menu? No need to install `P4.cia` again. Used
-an earlier installer? The last two before this one (31 Dec 2026) have the same
-game; one just didn't copy `P4.cia`. If yours is older or you are not sure,
-download the new one and update.
+an earlier installer? Download the new one and update: the game changed on
+1 Jan 2027.
+
+**New (1 Jan 2027):** the picture should now fit the screen on Old 2DS (tested
+only in an emulator so far), New 3DS models get more video memory, and the
+JUMPS tab warns you first: jumping changes the story and you can miss parts of
+the game. Save in another slot before you jump.
 
 New battle buttons: A attack, B guard, X Persona, Y items, R switch Persona,
 L analysis, SELECT escape, START rush, left tactics.

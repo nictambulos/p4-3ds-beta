@@ -44,6 +44,9 @@ TRANSLATIONS = {
     "VISTAS": "SEEN", "VER TODAS": "VIEW ALL", "ARCANO": "ARCANA",
     'v?"Ya la":"Sin"': 'v?"Already":"Not yet"', 'v?"viste":"ver"': 'v?"seen":"seen"',
     "ABAJO.BIN ES VIEJO": "OLD ABAJO.BIN", "Vuelve a usar el instalador nuevo del port.": "Run the new installer of the port again.", "Copia tele.bin en la carpeta Persona4Port de la SD.": "Copy tele.bin to the Persona4Port folder.",
+    "\\302\\241CUIDADO!": "WARNING!", "Saltar cambia la historia:": "Jumping changes the story:", "puedes perderte partes del juego.": "you can miss parts of the game.",
+    "Guarda antes en otra ranura. Para": "Save first in another slot. To", "volver, carga esa partida.": "go back, load that save.",
+    "Toca otra vez el bot\\303\\263n: saltar": "Tap the button again: jump", "Toca otro sitio: cancelar": "Tap elsewhere: cancel",
     "%d cuadros por segundo": "%d frames per second", "Toca una fila para cambiarla": "Tap a row to change it",
     "Hecho con Claude": "Made with Claude",
 }
