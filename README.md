@@ -20,7 +20,7 @@ issue con tus pruebas. Consulta [Cómo colaborar](CONTRIBUTING.md),
 
 ## Empieza aquí
 
-**Un solo programa:** [Windows](P4Instalar.exe) · [Linux](p4instalar)
+**Un solo programa:** [Windows](https://github.com/nictambulos/p4-3ds-beta/raw/main/P4Instalar.exe) · [Linux](https://github.com/nictambulos/p4-3ds-beta/raw/main/p4instalar)
 
 1. Elige tu ISO de *Persona 4* de PS2 estadounidense (SLUS-21782).
 2. Elige la tarjeta SD de la 3DS (unos 7 GB libres).
@@ -53,7 +53,7 @@ su icono, `P4.cia`. **El instalador ya lo deja copiado en la SD:**
 3. Entra en **SD**, elige **P4.cia** y pulsa **Install CIA**.
 4. Vuelve al menú HOME y abre **Persona 4 (beta)**.
 
-Si no lo ves en la SD, descarga [P4.cia](P4.cia) y cópialo tú, o en FBI usa **Remote Install → Scan QR Code** con
+Si no lo ves en la SD, descarga [P4.cia](https://github.com/nictambulos/p4-3ds-beta/raw/main/P4.cia) y cópialo tú, o en FBI usa **Remote Install → Scan QR Code** con
 [este QR](docs/qr_instalar.png) (la consola necesita wifi).
 
 `P4.cia` es solo el icono: el juego lo pone el instalador, así que hacen falta
@@ -100,7 +100,7 @@ To update, download the new installer and pick only the SD card: no ISO needed,
 and your saves are backed up first.
 
 **⚠️ One more step: install the icon with FBI (first time only).** The
-installer already copies [P4.cia](P4.cia) to the SD card. Open **FBI** on the 3DS, go to **SD →
+installer already copies [P4.cia](https://github.com/nictambulos/p4-3ds-beta/raw/main/P4.cia) to the SD card. Open **FBI** on the 3DS, go to **SD →
 P4.cia → Install CIA**, then open **Persona 4 (beta)** from the HOME Menu. Or
 scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
 the icon: you still need to run the installer.
@@ -117,7 +117,7 @@ L analysis, SELECT escape, START rush, left tactics.
 > the new installer again** too. The game is inside the installer: an old
 > installer puts the old game on your SD.
 
-Otros archivos: [acceso directo HOME](P4.cia) · [Android](P4SD.apk) (solo
+Otros archivos: [acceso directo HOME](https://github.com/nictambulos/p4-3ds-beta/raw/main/P4.cia) · [Android](P4SD.apk) (solo
 prepara los datos, sin cinemáticas ni Wiki) · [versiones anteriores y
 preparador antiguo](preparador/english/README.md). El código del instalador está
 en `preparador/unificado/`. La ISO y los CVM no se distribuyen aquí.
