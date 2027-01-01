@@ -48,7 +48,7 @@ typedef struct{
   int wok,n,sel,todos,cua,vista,tick,ent,ley; void*wh; FICHA*f; u8*buf; u32 mayor; u32 bits[8]; u32 of[NV+1]; u16 pal[256];
   int tok,cat,ucat,pos[6],de,nieve,mant,cuenta,yendo; void*th; u32 trec,tfoto,tn[6],tp[6]; u8*foto; u32 az;
   int ajok; u8 aj[4]; int hm,parte,sal0,tienda,luego,quieto;
-  int nada; int ec,ev,et,em,op; u32 vm[2]; int vf,vc; u8*tod; const u8*p; u32 tl,tt,m0,mx,ms; int mn,lento; void *mapcache;
+  int nada; int ec,ev,et,em,op; u32 vm[2]; int vf,vc; u8*tod; const u8*p; u32 tl,tt,m0,mx,ms; int mn,lento; void *mapcache; int av;
 } EW;
 #define W ((EW*)0x98ed00)
 _Static_assert(sizeof(EW)<0xc00,"EW pisa la tabla de 0x98f980");
@@ -310,11 +310,18 @@ static NI void saltos(void){
   if(!trae_lam(SAL+W->cat)) return; resta(0,320,32,240); if(W->de!=(W->cat<<16|W->pos[W->cat])) W->nieve=6; pinta_tele(W->nieve>0||W->yendo); letrero();
 }
 static NI void sintoniza(int p){ int c=W->cat,n=NC(c); if(n<1) return; if(p<0) p=n-1; if(p>=n) p=0; if(p==W->pos[c]) return; W->pos[c]=p; W->nieve=6; letrero(); saca(0,320); }
+// un salto cambia de verdad la historia y no hay vuelta atras dentro del juego: se avisa y se pide un segundo toque
+static NI void avisa(void){
+  rect(104,38,210,152,AM); rect(106,40,206,148,NG); texto(ME,209,62,AM,"\302\241CUIDADO!",1);
+  texto(CH,209,82,BL,"Saltar cambia la historia:",1); texto(CH,209,97,BL,"puedes perderte partes del juego.",1);
+  texto(CH,209,117,BL,"Guarda antes en otra ranura. Para",1); texto(CH,209,132,BL,"volver, carga esa partida.",1);
+  texto(CH,209,155,AM,"Toca otra vez el bot\303\263n: saltar",1); texto(CH,209,172,GC,"Toca otro sitio: cancelar",1); saca(0,320);
+}
 static NI int trae_dest(void){ int c=W->cat,p=W->pos[c]; W->nieve=0; if(W->de==(c<<16|p)) return 1; W->de=-1; if(salta(W->h,W->tp[c]+p*128,0)||lee(W->foto,1,128,W->h)!=128) return 0;
   if(W->trec){ int i,k=p; for(i=0;i<c;i++) k+=NC(i); if(salta(W->th,W->tfoto+k*W->trec+128,0)||lee(W->foto+128,1,W->trec-128,W->th)!=W->trec-128) return 0; }
   W->de=c<<16|p; return 1; }
 static NI void tpaso(void){ // cada cuadro en la pagina de los saltos
-  u16 t[4]; int c=W->cat; if(W->tok<=0) return; toque(t);
+  u16 t[4]; int c=W->cat; if(W->tok<=0||W->av) return; toque(t);
   if(!(t[0]|t[1])) W->mant=0;
   else if(W->mant==3){ int x=t[0]-130; x=x<0?0:x>164?164:x; sintoniza(x*(NC(c)-1)/164); }
   else if(W->mant){ int k=++W->cuenta; if(k>14&&k%3==0) sintoniza(W->pos[c]+(W->mant==1?-1:1)*(k>150?10:k>70?3:1)); }
@@ -355,7 +362,7 @@ U int bdibuja(void){ // 1 = pagina dibujada; 0 = faltan los archivos, que dibuje
 static const s16 TX[5]={0,62,136,224,320};
 U int btoca(int x,int y){ // toque nuevo; 1 = atendido
   int i,p; if(W->listo<=0) return 0; if(TOCANDO) return 1; p=pagina();
-  if(y<32){ for(i=0;i<3&&x>=TX[i+1];i++);
+  if(y<32){ W->av=0; for(i=0;i<3&&x>=TX[i+1];i++);
     int t=i==0?0:i==3?2:1; if(i==2&&W->cat<0) W->cat=W->ucat; if(i!=2&&W->cat>=0){ W->ucat=W->cat; W->cat=-1; }   // 0 HOY o MAPA, 1 WIKI o SALTOS, 2 AJUSTES
     TAB=t; if(pagina()!=p){ REDIB=1; bip(0); W->mant=0; } return 1; }
   if(p==HOY&&y>=166){ i=(y>=204?11:0)+(x-2)/29; if(x>=2&&i<21&&i!=W->vin){ W->vin=i; REDIB=1; bip(0); } return 1; }
@@ -367,7 +374,8 @@ U int btoca(int x,int y){ // toque nuevo; 1 = atendido
     if(x<150){ i=mueve(W->sel,x<65?-1:1); if(i>=0) elige(i); bip(0); }
     return 1; }
   if(p>=SAL&&p<WIKI){ int c=W->cat; W->cuenta=0; if(W->tok<=0||W->yendo) return 1;
-    if(y>=216){ if(x>=192){ if(!trae_dest()) return 1; SALTO[2]=0; SALTO[1]=((DEST*)W->foto)->val; SALTO[0]=c; W->yendo=1; bip(1); } else if(x>=94){ W->az=W->az*1103515245+12345+CUADRO; sintoniza((W->az>>16)*NC(c)>>16); bip(0); } return 1; }
+    if(W->av&&!(y>=216&&x>=192)){ W->av=0; W->nieve=4; REDIB=1; bip(0); return 1; }
+    if(y>=216){ if(x>=192){ if(!trae_dest()) return 1; if(!W->av){ W->av=1; W->nieve=0; avisa(); bip(0); return 1; } W->av=0; REDIB=1; SALTO[2]=0; SALTO[1]=((DEST*)W->foto)->val; SALTO[0]=c; W->yendo=1; bip(1); } else if(x>=94){ W->az=W->az*1103515245+12345+CUADRO; sintoniza((W->az>>16)*NC(c)>>16); bip(0); } return 1; }
     if(y>=192&&x>=102){ if(x<126){ W->mant=1; sintoniza(W->pos[c]-1); } else if(x>=298){ W->mant=2; sintoniza(W->pos[c]+1); } else { W->mant=3; } bip(0); return 1; }
     if(x<104){ i=(y-36)*10/296; if(i<0) i=0; if(i<6&&i!=c&&NC(i)>0){ W->cat=i; W->nieve=6; REDIB=1; bip(0); } }
     return 1; }

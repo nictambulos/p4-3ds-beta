@@ -404,7 +404,7 @@ if 'hd' in sys.argv or 'hd2' in sys.argv:
  mov r0, #240
  lsl r0, r0, r2
  pop {{r1, r2, r3, pc}}
-"""); p.put(0x101e7c,f'bl #{j}')
+"""); p.put(0x101e7c,f'bl #{j}'); j_su=j
         j=p.add(f"""
  push {{ip}}
  {M('r3',SU)}
@@ -2682,7 +2682,25 @@ if 'sin3d' not in sys.argv and 'hd' in sys.argv:
         return p.data(b'DVLB'+struct.pack('<II',1,12+noo+len(od))+bytes(cab)+struct.pack(f'<{len(c)}I',*c)+od+bytes(v[:x+3&~3]))
     for q,a,cod,j,pos in ((0x101ef4,0x4b2d70,33,7,0x4c015007),(0x101f28,0x4b2a80,69,43,0x4c01500d)):  # al cargarlos (DVLB_ParseFile)
         k=ojos(a,cod,j,pos); x=p.add(f"{M('r0',k)}\nb #{0x487774}"); p.put(q,f'bl #{x}')
-    TR=p.modulo('tres','t.c',defs=('-DPT=0x98ecf0','-DFUERZA=.022f','-DCERCA=0x98ecf4'),lineal=0x483930,pide=0x10b680,mete=0x486780,pasa=0x4824e4,restaura=0x480f34)
+    TR=p.modulo('tres','t.c',defs=('-DPT=0x98ecf0','-DFUERZA=.022f','-DCERCA=0x98ecf4','-DDOSDS=0x98ecfc')+(('-DFORZA2DS',) if 'dosds' in sys.argv else ()),cfgabre=0x48ab08,cfgcierra=0x48abb0,pregunta=0x48ed94,lineal=0x483930,pide=0x10b680,mete=0x486780,pasa=0x4824e4,restaura=0x480f34)
     e_=p.add(f"push {{r0-r3, ip, lr}}\nbl #{TR['empieza']}\npop {{r0-r3, ip, lr}}\nb #{0x48241c}")
     p.put(0x1023c4,f'bl #{e_}'); p.put(0x482a5c,f"bl #{TR['presenta']}")
+    # Old 2DS: siempre con suavizado (la reduccion a 400 puntos necesita el dibujo de 800x480)
+    k=p.add(f"push {{r1, r2, r3, lr}}\nbl #{j_su}\nmov r1, r0\npush {{r1}}\nbl #{TR['modelo']}\npop {{r1}}\ncmp r0, #0\nmov r0, r1\n{M('r1',0x98eca0)}\nmovne r2, #1\nstrne r2, [r1]\nmovne r0, #480\npop {{r1, r2, r3, pc}}")
+    p.put(0x101e7c,f'bl #{k}')
+# memoria de video: el port pedia 16 MB fijos en todos los modelos. Si una textura no cabe se dibuja lisa (cuadro blanco). Con memoria de sobra (New 3DS) se usan 32 MB; en Old 3DS queda igual
+k_=[a for a in sys.argv if a.startswith('lineal=')]  # solo para pruebas: tamano en KB
+if 'sinlineal' not in sys.argv:
+    k=p.add(f"""
+ {M('r1',int(k_[0][7:])<<10) if k_ else 'cmp r2, #0x4800000'}
+ {'' if k_ else 'movhs r1, #0x2000000'}
+ str r1, [r5]
+ sub r3, r2, r1
+ b #0x48e884
+"""); p.put(0x48e880,f'b #{k}')
+# solo para pruebas: fallaop=OP,CODIGO hace fallar ese paso del guardado (3 mirar, 6 escribir, 7 crear, 8 carpeta)
+k_=[a for a in sys.argv if a.startswith('fallaop=')]
+if k_:
+    o_,c_=[int(x,0) for x in k_[0][8:].split(',')]
+    k=p.add(f"cmp r2, #{o_}\nldr lr, [r3, #4]\nbne si\n{M('lr',c_)}\nsi:\nb #0x10d6b0"); p.put(0x10d6ac,f'b #{k}')
 p.save(sys.argv[1])
