@@ -216,8 +216,8 @@ static int prepara1(const C*iso,const C*sd){
 #define NO_ES "Aviso: no pude copiar P4.cia a la SD. Desc\xc3\xa1rgalo del repositorio, c\xc3\xb3pialo t\xc3\xba y en la 3DS abre FBI > SD > P4.cia > Install CIA (solo la primera vez)."
 #define NO_EN "Warning: could not copy P4.cia to the SD card. Download it from the repo, copy it yourself, then on the 3DS open FBI > SD > P4.cia > Install CIA (first time only)."
 // Dudas de quien ya lo tenia
-#define YA_ES "\xc2\xbfYA TIENES EL ICONO en el men\xc3\xba HOME? No hace falta instalar P4.cia otra vez.\n\n\xc2\xbfUSASTE UN INSTALADOR ANTERIOR? Los dos \xc3\xbaltimos antes de este (31/12/2026) llevan el mismo juego; a uno solo le faltaba copiar P4.cia. Si el tuyo es m\xc3\xa1s viejo o no est\xc3\xa1s seguro, actualiza con este."
-#define YA_EN "ALREADY HAVE THE ICON on the HOME Menu? You don't need to install P4.cia again.\n\nUSED AN EARLIER INSTALLER? The last two before this one (31 Dec 2026) have the same game; one just didn't copy P4.cia. If yours is older or you are not sure, update with this one."
+#define YA_ES "\302\277YA TIENES EL ICONO en el men\303\272 HOME? No hace falta instalar P4.cia otra vez.\n\n\302\277USASTE UN INSTALADOR ANTERIOR? Este lleva el juego del 1/1/2027. Si el tuyo es m\303\241s viejo o no est\303\241s seguro, actualiza con este."
+#define YA_EN "ALREADY HAVE THE ICON on the HOME Menu? You don't need to install P4.cia again.\n\nUSED AN EARLIER INSTALLER? This one has the 1 Jan 2027 game. If yours is older or you are not sure, update with this one."
 static int prepara(const C*iso,const C*sd){ di(AV1); di(AV2); C car[RUTA],r[RUTA]; r[0]=0; dondecar(car,sd); int ya=existe(car);
     if(ya){ di("Guardando una copia de tus partidas..."); if(!guarda(car,r)){ di("ERROR: no pude copiar tus partidas, as\xc3\xad que no he cambiado el juego. Mira si queda sitio en la SD."); return 2; } }
     int e=prepara1(iso,sd); if(FB){ fclose(FB); FB=0; }

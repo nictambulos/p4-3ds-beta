@@ -20,13 +20,28 @@ issue con tus pruebas. Consulta [Cómo colaborar](CONTRIBUTING.md),
 
 ## Empieza aquí
 
-**Un solo programa:** [Windows](https://github.com/nictambulos/p4-3ds-beta/raw/main/P4Instalar.exe) · [Linux](https://github.com/nictambulos/p4-3ds-beta/raw/main/p4instalar)
+### Qué descargar / What to download
+
+| Tu PC / Your PC | Descarga solo esto / Download only this |
+|---|---|
+| Windows | **[P4Instalar.exe](https://github.com/nictambulos/p4-3ds-beta/raw/main/P4Instalar.exe)** |
+| Linux | **[p4instalar](https://github.com/nictambulos/p4-3ds-beta/raw/main/p4instalar)** |
+
+**Español:** es un solo programa, para instalar y para actualizar. Todo lo demás
+del repositorio y las versiones antiguas de Releases no te hacen falta.
+
+**English:** one program, both to install and to update. You don't need any other
+file in this repo, nor the older Releases. Steps in English:
+[jump to English](#english).
+
+### Instalar por primera vez
 
 1. Elige tu ISO de *Persona 4* de PS2 estadounidense (SLUS-21782).
 2. Elige la tarjeta SD de la 3DS (unos 7 GB libres).
 3. Elige **Español** o **English** y pulsa *Instalar o actualizar*.
 
-En Linux: `./p4instalar juego.iso /ruta/de/la/SD es` (o `en`).
+En Linux, dale permiso con `chmod +x p4instalar` y ábrelo, o usa:
+`./p4instalar juego.iso /ruta/de/la/SD es` (o `en`).
 
 El instalador saca todo de **tu** ISO y lo deja en `3ds/Persona4Port`:
 
@@ -62,9 +77,9 @@ juego no hace falta repetir este paso.
 
 - **¿Ya tienes el icono en el menú HOME?** No hace falta instalar `P4.cia` otra
   vez.
-- **¿Usaste un instalador anterior?** Los dos últimos antes de este
-  (31/12/2026) llevan el mismo juego; a uno solo le faltaba copiar `P4.cia`. Si
-  el tuyo es más viejo o no estás seguro, descarga el nuevo y actualiza.
+- **¿Ya habías descargado el instalador?** El juego cambió el 1 de enero de
+  2027. Si el tuyo es anterior o no estás seguro, descárgalo otra vez y
+  actualiza.
 
 ### Actualizar sin perder partidas
 
@@ -98,7 +113,14 @@ borres `3ds/Persona4Port/save`: ahí están tus partidas.
   Persona, L analiza, SELECT huye, START ataca en automático e izquierda abre
   las tácticas. En la lista de habilidades, L y R cambian de Persona.
 
-**English:** run the installer, pick your US ISO, your SD card and *English*.
+## English
+
+1. Download the installer: [Windows](https://github.com/nictambulos/p4-3ds-beta/raw/main/P4Instalar.exe) or [Linux](https://github.com/nictambulos/p4-3ds-beta/raw/main/p4instalar)
+   (on Linux, run `chmod +x p4instalar` first).
+2. **First time:** pick your own US PS2 ISO (SLUS-21782), your SD card (about
+   7 GB free) and *English*.
+3. **Updating:** pick only your SD card and *English*.
+
 Videos, the 3D Persona wiki and the bottom screen are generated from your ISO.
 To update, download the new installer and pick only the SD card: no ISO needed,
 and your saves are backed up first.
@@ -110,8 +132,8 @@ scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
 the icon: you still need to run the installer.
 
 Already have the icon on the HOME Menu? No need to install `P4.cia` again. Used
-an earlier installer? Download the new one and update: the game changed on
-1 Jan 2027.
+an earlier installer? The game changed on 1 Jan 2027. If yours is older or you
+are not sure, download it again and update.
 
 **New (1 Jan 2027):** the picture should now fit the screen on Old 2DS (tested
 only in an emulator so far), New 3DS models get more video memory, and the
