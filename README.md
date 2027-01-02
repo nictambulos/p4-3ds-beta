@@ -77,8 +77,12 @@ juego no hace falta repetir este paso.
 
 - **¿Ya tienes el icono en el menú HOME?** No hace falta instalar `P4.cia` otra
   vez.
-- **¿Ya habías descargado el instalador?** La versión actual es la **Beta 2.2**.
+- **¿Ya habías descargado el instalador?** La versión actual es la **Beta 2.3**.
   Si no estás seguro de cuál tienes, descárgalo otra vez y actualiza.
+- **Nuevo en la Beta 2.3:** al guardar, el juego ya no se queda congelado mientras
+  escribe en la SD y muestra el aviso "Guardando". Cuando la consola va muy
+  cargada (por ejemplo, en la niebla), baja un poco la resolución para ir más
+  fluido. Falta confirmarlo en consola.
 - **Nuevo en la Beta 2.2:** en las mazmorras la cámara se mueve con **L y R** (y
   con la palanca C en New 3DS), el avance automático espera a que termine la voz
   antes de pasar al texto siguiente, y los menús enseñan los botones de la 3DS
@@ -139,8 +143,13 @@ scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
 the icon: you still need to run the installer.
 
 Already have the icon on the HOME Menu? No need to install `P4.cia` again. Used
-an earlier installer? The current version is **Beta 2.2**. If you are not sure
+an earlier installer? The current version is **Beta 2.3**. If you are not sure
 which one you have, download it again and update.
+
+**New in Beta 2.3:** saving no longer freezes the picture while the SD card is
+being written, and the "Saving" message now shows. When the GPU is overloaded
+(for example in the fog), the game lowers the resolution to run smoother. Not
+confirmed on a real console yet.
 
 **New in Beta 2.2:** in dungeons, turn the camera with **L and R** (or the
 C-Stick on New 3DS); auto-advance now waits for the voice line to end before

@@ -216,8 +216,8 @@ static int prepara1(const C*iso,const C*sd){
 #define NO_ES "Aviso: no pude copiar P4.cia a la SD. Desc\xc3\xa1rgalo del repositorio, c\xc3\xb3pialo t\xc3\xba y en la 3DS abre FBI > SD > P4.cia > Install CIA (solo la primera vez)."
 #define NO_EN "Warning: could not copy P4.cia to the SD card. Download it from the repo, copy it yourself, then on the 3DS open FBI > SD > P4.cia > Install CIA (first time only)."
 // Dudas de quien ya lo tenia
-#define YA_ES "\302\277YA TIENES EL ICONO en el men\303\272 HOME? No hace falta instalar P4.cia otra vez.\n\n\302\277USASTE UN INSTALADOR ANTERIOR? Este lleva la Beta 2.2: c\303\241mara con L y R en las mazmorras, botones de 3DS en los men\303\272s y avance autom\303\241tico que no corta las voces. Si no est\303\241s seguro de cu\303\241l tienes, actualiza con este."
-#define YA_EN "ALREADY HAVE THE ICON on the HOME Menu? You don't need to install P4.cia again.\n\nUSED AN EARLIER INSTALLER? This one has Beta 2.2: dungeon camera on L and R, 3DS buttons in the menus, and auto-advance that no longer cuts off voices. If you are not sure which one you have, update with this one."
+#define YA_ES "\302\277YA TIENES EL ICONO en el men\303\272 HOME? No hace falta instalar P4.cia otra vez.\n\n\302\277USASTE UN INSTALADOR ANTERIOR? Este lleva la Beta 2.3: guardar ya no congela la pantalla y la niebla deber\303\255a ir m\303\241s fluida. Si no est\303\241s seguro de cu\303\241l tienes, actualiza con este."
+#define YA_EN "ALREADY HAVE THE ICON on the HOME Menu? You don't need to install P4.cia again.\n\nUSED AN EARLIER INSTALLER? This one has Beta 2.3: saving no longer freezes the picture, and the fog should run smoother. If you are not sure which one you have, update with this one."
 static int prepara(const C*iso,const C*sd){ di(AV1); di(AV2); C car[RUTA],r[RUTA]; r[0]=0; dondecar(car,sd); int ya=existe(car);
     if(ya){ di("Guardando una copia de tus partidas..."); if(!guarda(car,r)){ di("ERROR: no pude copiar tus partidas, as\xc3\xad que no he cambiado el juego. Mira si queda sitio en la SD."); return 2; } }
     int e=prepara1(iso,sd); if(FB){ fclose(FB); FB=0; }
