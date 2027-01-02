@@ -82,8 +82,11 @@ juego no hace falta repetir este paso.
   Mientras tanto, abre el juego desde el Homebrew Launcher.
 - **¿Ya tienes el icono en el menú HOME?** No hace falta instalar `P4.cia` otra
   vez.
-- **¿Ya habías descargado el instalador?** La versión actual es la **Beta 2.4**.
+- **¿Ya habías descargado el instalador?** La versión actual es la **Beta 2.5**.
   Si no estás seguro de cuál tienes, descárgalo otra vez y actualiza.
+- **Nuevo en la Beta 2.5:** la Old 2DS ahora sí se detecta y la imagen sale
+  completa (antes se veía estirada y cortada). Probado en emulador; falta
+  confirmarlo en consola.
 - **Nuevo en la Beta 2.4:** el juego ya no se cierra solo si pasas más de 10
   segundos en el menú HOME, y avisa bien a la consola al salir (antes podía
   quedarse congelada). Probado en emulador; falta confirmarlo en consola.
@@ -157,8 +160,12 @@ not enough. Install
 with FBI. Meanwhile, start the game from the Homebrew Launcher.
 
 Already have the icon on the HOME Menu? No need to install `P4.cia` again. Used
-an earlier installer? The current version is **Beta 2.4**. If you are not sure
+an earlier installer? The current version is **Beta 2.5**. If you are not sure
 which one you have, download it again and update.
+
+**New in Beta 2.5:** the Old 2DS is now detected correctly, so the whole picture
+shows (it was stretched and cut off before). Tested in an emulator; not
+confirmed on a real console yet.
 
 **New in Beta 2.4:** the game no longer closes itself after about 10 seconds in
 the HOME Menu, and it now tells the console properly when it exits (it could
