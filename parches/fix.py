@@ -1316,13 +1316,15 @@ val:
 """)
         p.put(0x2d871c,f'bl #{capa}')
         # texto automatico: espera segun las letras de cada texto, medido en tiempo real (reloj de la consola) y no en cuadros:
-        # con el juego a 20 cuadros la espera se alargaba. Una unidad = 2^23 tics = 31 ms. Frase normal ~2,7 s; nunca mas de 3,5 s
+        # con el juego a 20 cuadros la espera se alargaba. Una unidad = 2^23 tics = 31 ms. Frase normal ~3 s; sin voz nunca mas de 4,5 s.
+        # Con voz (canal 1, ficha en 0x8d2ba0+0x134) no pasa hasta que termina de sonar y 0,4 s mas: antes la frase larga perdia el final
         LET=0x8c024e; T0=0x98ec38; au=0 if 'autosi' in sys.argv else 1
         esp=hud(f"""
- push {{r0, r1, r3, r4}}
+ push {{r0, r1, r3, r4, r5, lr}}
  svc #0x28
  lsr r4, r0, #23
  orr r4, r4, r1, lsl #9
+ mov r5, r4
  ldr r1, [sp, #4]
  ldr r2, ini
  cmp r1, #1
@@ -1335,8 +1337,21 @@ val:
  beq no
  cmp r1, #4
  bls no
+ push {{r4, r5, lr}}
+ ldr r0, voz
+ ldr r0, [r0]
+ bl #{0x110090}
+ pop {{r4, r5, lr}}
+ sub r0, r0, #1
+ cmp r0, #1
+ ldr r2, ini
+ strls r5, [r2, #4]
+ ldr r0, [r2, #4]
+ sub r0, r5, r0
+ cmp r0, #14
+ bls no
  ldr r2, [r6, #0x20]
- mov ip, #28
+ mov ip, #32
 lin:
  cmp r2, #0
  beq fin
@@ -1349,14 +1364,14 @@ let:
  ldr r2, [r2, #0x24]
  b lin
 fin:
- cmp ip, #112
- movhi ip, #112
+ cmp ip, #144
+ movhi ip, #144
  cmp r4, ip
  bls no
- pop {{r0, r1, r3, r4}}
+ pop {{r0, r1, r3, r4, r5, lr}}
  b #{0x279ffc}
 no:
- pop {{r0, r1, r3, r4}}
+ pop {{r0, r1, r3, r4, r5, lr}}
  ldr r2, tec
  b #{0x279fa0}
 aut:
@@ -1365,6 +1380,8 @@ tec:
  .word {LET}
 ini:
  .word {T0}
+voz:
+ .word 0x8d2cd4
 """)
         p.put(0x279f9c,f'b #{esp}'); p.put(0x1108ec,'nop'); p.put(0x110a1c,f'b #{0x1108f0}')
     # niebla por distancia (el port nunca la dibujaba)
@@ -2699,6 +2716,20 @@ if 'sinlineal' not in sys.argv:
  b #0x48e884
 """); p.put(0x48e880,f'b #{k}')
 # solo para pruebas: fallaop=OP,CODIGO hace fallar ese paso del guardado (3 mirar, 6 escribir, 7 crear, 8 carpeta)
+# botones de 3DS en lugar de los de PS2: en los dibujos (menus, guardar, barajado, avisos sobre la gente...) y en los dialogos (cuadrado = Y, triangulo = X, equis = A)
+if 'sinbotones' not in sys.argv:
+    BT=p.modulo('botones','t.c',BOT=p.archivo('botones','b.bin'))
+    assert w(0x103734)==0xeb000000|((0x1024a8-0x103734-8)>>2&0xffffff) and w(0x21804c)==0xeb000000|((0x217cf8-0x21804c-8)>>2&0xffffff)
+    p.put(0x103734,"bl #%d"%p.add(f"push {{r0, lr}}\nbl #{BT['cambia']}\npop {{r0, lr}}\nb #{0x1024a8}"))
+    p.put(0x21804c,"bl #%d"%p.add(f"""
+ sub ip, r0, #0x8200
+ cmp ip, #0xc7
+ moveq r0, #89
+ cmp ip, #0xc9
+ moveq r0, #88
+ cmp ip, #0xae
+ moveq r0, #65
+ b #{0x217cf8}"""))
 k_=[a for a in sys.argv if a.startswith('fallaop=')]
 if k_:
     o_,c_=[int(x,0) for x in k_[0][8:].split(',')]

@@ -216,6 +216,7 @@ static NI void mapa(int entera){
   if(n>0){ sprintf_(b,T_D,n); texto(NU,198,149,NG,b,1); } else texto(GD,198,140,NG,"--",1);
   if(tot) sprintf_(b,"%d%%",i); texto(GD,276,136,NG,tot?b:"--",1);
   for(x=0;x<80;x++) rect(236+x,144-(x>>4),1,6,x*5<i*4?RJ:C5(206,200,184));
+  texto(CH,172,213,AM,"L / R: mover la c\303\241mara",0);
   sprintf_(b,"\302\245 %d",EST[3]); texto(ME,314,226,AM,b,2);
 }
 // ------------------------------------------------------------ WIKI
