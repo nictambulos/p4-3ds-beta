@@ -2699,8 +2699,9 @@ if 'sin3d' not in sys.argv and 'hd' in sys.argv:
         return p.data(b'DVLB'+struct.pack('<II',1,12+noo+len(od))+bytes(cab)+struct.pack(f'<{len(c)}I',*c)+od+bytes(v[:x+3&~3]))
     for q,a,cod,j,pos in ((0x101ef4,0x4b2d70,33,7,0x4c015007),(0x101f28,0x4b2a80,69,43,0x4c01500d)):  # al cargarlos (DVLB_ParseFile)
         k=ojos(a,cod,j,pos); x=p.add(f"{M('r0',k)}\nb #{0x487774}"); p.put(q,f'bl #{x}')
-    TR=p.modulo('tres','t.c',defs=('-DPT=0x98ecf0','-DFUERZA=.022f','-DCERCA=0x98ecf4','-DDOSDS=0x98ecfc')+(('-DFORZA2DS',) if 'dosds' in sys.argv else ()),cfgabre=0x48ab08,cfgcierra=0x48abb0,pregunta=0x48ed94,lineal=0x483930,pide=0x10b680,mete=0x486780,pasa=0x4824e4,restaura=0x480f34)
+    TR=p.modulo('tres','t.c',defs=('-DPT=0x98ecf0','-DFUERZA=.022f','-DCERCA=0x98ecf4','-DDOSDS=0x98ecfc')+(('-DFORZA2DS',) if 'dosds' in sys.argv else ())+(('-DDICE',) if 'dice' in sys.argv else ())+(('-DGPU=(*(volatile u32*)0x98ecd0)',) if 'gpufinge' in sys.argv else ())+tuple('-DNIVEL='+a[6:] for a in sys.argv if a.startswith('nivel=')),LOGF=0x10ab70,recorta=0x481254,cfgabre=0x48ab08,cfgcierra=0x48abb0,pregunta=0x48ed94,lineal=0x483930,pide=0x10b680,mete=0x486780,pasa=0x4824e4,restaura=0x480f34)
     e_=p.add(f"push {{r0-r3, ip, lr}}\nbl #{TR['empieza']}\npop {{r0-r3, ip, lr}}\nb #{0x48241c}")
+    p.put(0x10241c,f"bl #{TR['recorte']}")
     p.put(0x1023c4,f'bl #{e_}'); p.put(0x482a5c,f"bl #{TR['presenta']}")
     # Old 2DS: siempre con suavizado (la reduccion a 400 puntos necesita el dibujo de 800x480)
     k=p.add(f"push {{r1, r2, r3, lr}}\nbl #{j_su}\nmov r1, r0\npush {{r1}}\nbl #{TR['modelo']}\npop {{r1}}\ncmp r0, #0\nmov r0, r1\n{M('r1',0x98eca0)}\nmovne r2, #1\nstrne r2, [r1]\nmovne r0, #480\npop {{r1, r2, r3, pc}}")
@@ -2715,6 +2716,12 @@ if 'sinlineal' not in sys.argv:
  sub r3, r2, r1
  b #0x48e884
 """); p.put(0x48e880,f'b #{k}')
+# guardar sin congelar la pantalla: la escritura va en un hilo aparte ('sinhilo' lo quita)
+if 'sinhilo' not in sys.argv:
+    GH=p.modulo('guardar','g.c',escribe=0x10d2b4,estado=0x10d694,hilo=0x485ef4)
+    for a in (0x286488,0x2869f0,0x286a3c): p.put(a,f"bl #{GH['guarda']}")
+    p.put(0x286378,f"bl #{GH['pregunta']}")
+    p.put(0x286408,'nop')  # anotaba el paso del guardado en cada cuadro: mientras espera serian cientos de lineas a la SD
 # solo para pruebas: fallaop=OP,CODIGO hace fallar ese paso del guardado (3 mirar, 6 escribir, 7 crear, 8 carpeta)
 # botones de 3DS en lugar de los de PS2: en los dibujos (menus, guardar, barajado, avisos sobre la gente...) y en los dialogos (cuadrado = Y, triangulo = X, equis = A)
 if 'sinbotones' not in sys.argv:
@@ -2730,6 +2737,11 @@ if 'sinbotones' not in sys.argv:
  cmp ip, #0xae
  moveq r0, #65
  b #{0x217cf8}"""))
+# solo para pruebas: lentasd=MS hace que cada escritura de la partida tarde eso, como una SD lenta
+k_=[a for a in sys.argv if a.startswith('lentasd=')]
+if k_:
+    n_=int(k_[0][8:])*1000000
+    p.put(0x10d324,"bl #%d"%p.add(f"push {{r0, r1, r2, r3, r4, lr}}\n{M('r0',n_&0xffffffff)}\nmov r1, #{n_>>32}\nbl #{0x48eccc}\npop {{r0, r1, r2, r3, r4, lr}}\nb #{0x49a9ac}"))
 k_=[a for a in sys.argv if a.startswith('fallaop=')]
 if k_:
     o_,c_=[int(x,0) for x in k_[0][8:].split(',')]
