@@ -75,6 +75,11 @@ Si no lo ves en la SD, descarga [P4.cia](https://github.com/nictambulos/p4-3ds-b
 los dos. Necesitas una 3DS con Luma3DS y el Homebrew Launcher. Al actualizar el
 juego no hace falta repetir este paso.
 
+- **¿El icono se cierra nada más abrirlo?** El icono necesita que el *Homebrew
+  Launcher* esté **instalado en el menú HOME**; abrirlo desde Rosalina o
+  Descarga no basta. Instala con FBI
+  [Homebrew_Launcher.cia](https://github.com/PabloMK7/homebrew_launcher_dummy/releases/latest).
+  Mientras tanto, abre el juego desde el Homebrew Launcher.
 - **¿Ya tienes el icono en el menú HOME?** No hace falta instalar `P4.cia` otra
   vez.
 - **¿Ya habías descargado el instalador?** La versión actual es la **Beta 2.3**.
@@ -141,6 +146,12 @@ installer already copies [P4.cia](https://github.com/nictambulos/p4-3ds-beta/raw
 P4.cia → Install CIA**, then open **Persona 4 (beta)** from the HOME Menu. Or
 scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
 the icon: you still need to run the installer.
+
+**Does the icon close right after opening it?** It needs the *Homebrew Launcher*
+**installed on the HOME Menu**; opening it through Rosalina or Download Play is
+not enough. Install
+[Homebrew_Launcher.cia](https://github.com/PabloMK7/homebrew_launcher_dummy/releases/latest)
+with FBI. Meanwhile, start the game from the Homebrew Launcher.
 
 Already have the icon on the HOME Menu? No need to install `P4.cia` again. Used
 an earlier installer? The current version is **Beta 2.3**. If you are not sure

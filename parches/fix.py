@@ -257,13 +257,24 @@ key=p.add("""
  bx lr
 """)
 for x in (0x10af9c,0x10afcc): p.put(x,f'bl #{key}\nnop')
+# marca 0x98ec4c: 1 salida de emergencia, 2 terminada, 3 el cierre normal ya estaba avisando al sistema (repetirlo se quedaria esperando)
+# al final hay que avisar al menu HOME (0x4894c8, CloseApplication); sin ese aviso la consola se quedaba congelada con el juego ya cerrado
 sal=p.add(f"""
  {M('r4',0x98ec4c)}
+ ldr r0, [r4]
+ cmp r0, #3
+ beq fin
  mov r0, #1
  str r0, [r4]
  bl #{0x489528}
  mov r0, #2
  str r0, [r4]
+ {M('r3',0x98cca8)}
+ ldr r3, [r3]
+ {M('r2',0x4894c8)}
+ cmp r3, r2
+ blxeq r3
+fin:
  svc #0x03
 esp:
  b esp
@@ -300,6 +311,7 @@ for d,op in ((0x10d2b4,'mov ip, r1'),(0x10d408,'push {r4, r5, r6, lr}'),(0x10d54
 #  - ya se esta saliendo y no termina en 6 s: salida de emergencia (antes la consola quedaba trabada)
 #  - HOME apretado con el juego trabado 8 s: salir; si estaba guardando, espera hasta 30 s
 #  - HOME ya pidio cerrar: como antes
+# En el menu HOME el juego esta en pausa a proposito (0x98ca90 bit 0 = activo): no cuenta como trabado. Antes se mataba solo a los 11 s
 hm=p.add(f"""
  {M('r0',0x940dbc)}
  ldr r0, [r0]
@@ -310,6 +322,14 @@ hm=p.add(f"""
  bxlo lr
  b #{sal}
 norm:
+ {M('r0',0x98ca90)}
+ ldr r0, [r0]
+ tst r0, #0x600
+ bne cierre
+ tst r0, #1
+ moveq r7, #0
+ moveq r0, #0
+ bxeq lr
  {M('r0',0x98ca94)}
  ldrb r0, [r0]
  cmp r0, #0
@@ -2674,13 +2694,23 @@ k=p.add("""
  b #0x215428
 """); p.put(0x215424,f'b #{k}')
 # al salir se devolvia toda la memoria con hilos del programa todavia vivos (su pila esta ahi): cierre feo de la consola.
-# Si no hay que volver a otro programa, terminar directamente: el sistema libera todo solo
+# Si no hay que volver a otro programa, terminar directamente: el sistema libera todo solo.
+# Abierto desde el Homebrew Launcher, libctru deja pendiente el aviso al menu HOME (0x4894c8): se da sin devolver antes la memoria
 if 'sinfin' not in sys.argv:
     k=p.add(f"""
  {M('r3',0x98cca8)}
  ldr r3, [r3]
  cmp r3, #0
  beq #{0x48ec9c}
+ {M('r2',0x4894c8)}
+ cmp r3, r2
+ bne otro
+ {M('r1',0x98ec4c)}
+ mov r0, #3
+ str r0, [r1]
+ blx r3
+ b #{0x48ec9c}
+otro:
  mov r4, #0
  b #{0x48f50c}
 """); p.put(0x48f508,f'b #{k}')
