@@ -77,11 +77,15 @@ juego no hace falta repetir este paso.
 
 - **¿Ya tienes el icono en el menú HOME?** No hace falta instalar `P4.cia` otra
   vez.
-- **¿Ya habías descargado el instalador?** La versión actual es la **Beta 2.1**.
+- **¿Ya habías descargado el instalador?** La versión actual es la **Beta 2.2**.
   Si no estás seguro de cuál tienes, descárgalo otra vez y actualiza.
+- **Nuevo en la Beta 2.2:** en las mazmorras la cámara se mueve con **L y R** (y
+  con la palanca C en New 3DS), el avance automático espera a que termine la voz
+  antes de pasar al texto siguiente, y los menús enseñan los botones de la 3DS
+  (A, B, X, Y, L, R) en lugar de los de PS2.
 - **Importante si jugaste una versión anterior:** el 14 de abril, al entrar por
   primera vez en la tele, el juego se saltaba el resto de la escena y te dejaba
-  en casa. Está arreglado en la Beta 2.1. Si te pasó, actualiza y carga una
+  en casa. Está arreglado desde la Beta 2.1. Si te pasó, actualiza y carga una
   partida **anterior** a entrar en la tele para ver lo que te perdiste.
 
 ### Actualizar sin perder partidas
@@ -135,12 +139,16 @@ scan [this QR](docs/qr_instalar.png) with FBI's Remote Install. The CIA is only
 the icon: you still need to run the installer.
 
 Already have the icon on the HOME Menu? No need to install `P4.cia` again. Used
-an earlier installer? The current version is **Beta 2.1**. If you are not sure
+an earlier installer? The current version is **Beta 2.2**. If you are not sure
 which one you have, download it again and update.
 
+**New in Beta 2.2:** in dungeons, turn the camera with **L and R** (or the
+C-Stick on New 3DS); auto-advance now waits for the voice line to end before
+moving on; and menus show 3DS buttons (A, B, X, Y, L, R) instead of PS2 ones.
+
 **Important if you played an older version:** on April 14, the first time you
-enter the TV, the game skipped the rest of the scene and left you at home. Beta
-2.1 fixes it. If it happened to you, update and load a save from **before**
+enter the TV, the game skipped the rest of the scene and left you at home. Fixed
+since Beta 2.1. If it happened to you, update and load a save from **before**
 entering the TV to see what you missed.
 
 **New (1 Jan 2027):** the picture should now fit the screen on Old 2DS (tested

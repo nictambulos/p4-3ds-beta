@@ -301,8 +301,10 @@ static NI void vidas(M*m){
 }
 U void cara3(int r,int u,int i,float x,float y){ M*m; encaja(u,i,x,y); cara_c(r,u,i,x,y); AFI=0; m=PV(BTL)?MM:0; if(m&&(u32)i<8){ m->due[i]=u; if(i==m->nca-1) vidas(m); } }
 // X Persona, Y Objeto, B Defensa, R cambiar de Persona, izquierda Tacticas, SELECT Huir, START Auto. A confirma (Ataque si no se movio nada).
+// mazmorra: la palanca C (New 3DS) gira la camara igual que L y R
+static u32 camara(u32 k){ u32 o=*(volatile u32*)0x764298; if(k&(3u<<24)&&o&&(o=*(u32*)(o+0x38))&&*(int*)(o+4)==11) k|=k&1u<<24?R:LL; return k; }
 U u32 botones(void){
-  u32 k=teclas(),n,f; M*m=MM; if(!m) return k; m->cua++; n=k&~m->ant; f=m->ant&~k; m->ant=k;
+  u32 k=teclas(),n,f; M*m=MM; if(!m) return camara(k); m->cua++; n=k&~m->ant; f=m->ant&~k; m->ant=k;
   if(VIVO(m)&&m->cua-m->ini>3){
     if(n&X) m->orden=5; else if(n&Y) m->orden=7; else if(n&B) m->orden=3; else if(n&R) m->orden=6; else if(n&IZQ) m->orden=2;
     if((k&(SEL|STA))==(SEL|STA)) m->sel=1; else if(!m->sel){ if(f&SEL) m->orden=8; if(f&STA) m->pulso=4; } if(!(k&(SEL|STA))) m->sel=0;

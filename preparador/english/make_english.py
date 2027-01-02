@@ -47,6 +47,7 @@ TRANSLATIONS = {
     "\\302\\241CUIDADO!": "WARNING!", "Saltar cambia la historia:": "Jumping changes the story:", "puedes perderte partes del juego.": "you can miss parts of the game.",
     "Guarda antes en otra ranura. Para": "Save first in another slot. To", "volver, carga esa partida.": "go back, load that save.",
     "Toca otra vez el bot\\303\\263n: saltar": "Tap the button again: jump", "Toca otro sitio: cancelar": "Tap elsewhere: cancel",
+    "L / R: mover la c\\303\\241mara": "L / R: turn the camera",
     "%d cuadros por segundo": "%d frames per second", "Toca una fila para cambiarla": "Tap a row to change it",
     "Hecho con Claude": "Made with Claude",
 }
