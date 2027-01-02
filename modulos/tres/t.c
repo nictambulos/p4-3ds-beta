@@ -17,7 +17,7 @@ U int modelo(void){                                                            /
 #ifdef FORZA2DS
     DOS=1; return 1;
 #endif
-    u32*c; int v=0; if(cfgabre()>=0){ __asm__("mrc p15,0,%0,c13,c0,3":"=r"(c)); c+=32; c[0]=0x00050000; if(pregunta(*(u32*)0x98cddc)>=0&&(int)c[1]>=0) v=(c[2]&0xff)==3; cfgcierra(); }
+    u32*c; int v=0; if(cfgabre()>=0){ __asm__("mrc p15,0,%0,c13,c0,3":"=r"(c)); c+=32; c[0]=0x00050000; if(pregunta(*(u32*)0x98cadc)>=0&&(int)c[1]>=0) v=(c[2]&0xff)==3; cfgcierra(); }
     DOS=v; return v;
 }
 static void lista(T*t,int ojo,float s){
